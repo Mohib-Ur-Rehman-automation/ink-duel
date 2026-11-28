@@ -10,58 +10,72 @@ A one-screen browser game where the stroke you draw is the attack. Five opponent
 
 ## How to play
 
-Draw on the page with a mouse or a finger.
+Draw on the page with a mouse, a trackpad or a finger. The first fight teaches you as you go.
 
 |Move|How|What it does|
 |-|-|-|
 |**Cut**|One fast line through the opponent|Damage. Slow lines do nothing.|
-|**Parry**|Cut a red line before it lands|Cancels the attack and staggers the opponent. Cuts on a staggered opponent do double.|
-|**Guard**|Draw a circle|Blocks for about a second.|
-|**Break**|Hold still until the ink pools, then cut|The only cut that goes through an opponent's ring.|
+|**Parry**|Cut a red line before it lands|Cancels the attack and makes the opponent reel.|
+|**Guard**|Tap or click anywhere, press Space, or put down a second finger|Blocks for about a second. Raised right before the hit, it's a perfect guard: your ink comes back and the opponent reels.|
+|**Break**|Hold still until the ink pools, then cut|Goes through an opponent's guard ring. Costs a lot of ink.|
 
-Every stroke spends ink. Run dry and your strokes do nothing until it refills.
+From the second opponent on, a plain cut only chips an opponent that isn't reeling. Make it reel first (parry, perfect guard or Break), then cut.
+
+Every stroke and guard spends ink. Run dry and your strokes do nothing until it refills.
 
 ### Reading the attacks
 
 |You see|Answer|
 |-|-|
 |Thin red line|Cut it, or guard|
-|Red line from the edge of the page|Cut it, or guard|
+|Red line from the edge of the page|Cut it, or guard. The edge flashes first.|
+|Fast red line|Guard. It's too quick to cut comfortably.|
 |Thick red line|Cut it. A guard shatters.|
 |Red ring growing outward|Guard. It cannot be cut.|
 |Red line that fades|A feint. The real one follows.|
 
-Keys: `P` or `Esc` pause, `T` light/dark, `M` sound.
+Keys: `P` pause, `Space` guard, `T` light/dark, `M` mute. `Esc` is left alone so it can always leave fullscreen. **Settings** (top right) holds the theme, separate music and sound volumes, and the tutorial replay.
 
 ## The five
 
-1. **Hollow Reed** bends and does not hurry.
-2. **Nine Crows** attacks from the edges. Count its health in birds.
-3. **The Bellwether** tolls rings you cannot cut.
+1. **Hollow Reed** bends and does not hurry. The tutorial.
+2. **The Bellwether** tolls rings you cannot cut, and hides behind a guard ring you have to Break.
+3. **Nine Crows** attacks from the edges. Count its health in birds.
 4. **Winter Magistrate** shows one line and means another.
 5. **The Unsigned** wants the whole page.
 
-## What is in the file
+Every opponent fights in three phases. Its body changes as it gets hurt, and so does the way it fights.
 
-Everything is in `index.html`: about 950 lines of plain HTML and JavaScript on a 2D canvas, no libraries, no build step, no server.
+## Progress
 
-* **Ink:** brush strokes with speed-based width, flying droplets that dry into the page, a paper texture generated at load.
-* **Gestures:** each stroke is classified by length, straightness, speed and turning angle.
-* **Opponents:** five procedurally drawn bodies, each with its own attack phrases that change below half health.
-* **Sound:** a generated score and all effects, synthesised in the browser. No audio files.
-* **Fonts:** Anton and Newsreader from Google Fonts. Offline, it falls back to system fonts.
+* **The name seal:** each opponent you cut down returns one stroke of your name, written in brush order. Five strokes and it's whole.
+* **15 marks:** three per opponent. Beat it, beat it without being hit, and its own challenge. The card before each fight shows them.
+* **Daily Duel:** one fight a day, the same for everyone, built from the date with a twist. Keep a streak going.
 
 Progress and settings are saved in your own browser and sent nowhere.
 
+## What is in the file
+
+Everything is in `index.html`: about 1,500 lines of plain HTML and JavaScript on a 2D canvas, no libraries, no build step, no server.
+
+* **Ink:** brush strokes with speed-based width, flying droplets that dry into the page, a paper texture generated at load.
+* **Opponents:** five procedurally drawn bodies, each with three phases of attack patterns.
+* **Music:** a written theme and three original opponent themes on one five-note scale, synthesised in the browser. The music builds with each phase of a fight. No audio files.
+* **Fonts:** Anton and Newsreader, bundled inside the file under the SIL Open Font License, so it works offline.
+* **Screens:** laid out for phones held either way, tablets, laptops, 4K and ultrawide.
+
+## What's new in v2
+
+A real tutorial, three phases per opponent, perfect guards and the openings rule, a new guard (tap instead of drawing a circle), the name seal, marks, Daily Duel, a written score, separate music and sound volumes, a redesigned title and result screens, a new opponent order, and full support for phones and big screens.
+
 ## How it was made
 
-Designed and directed by Mohib Ur Rehman. The code was written by Claude (Anthropic) across one evening of play-testing and revision in November 2026: I played each build, said what was wrong, and chose what stayed.
+Designed and directed by Mohib Ur Rehman. The code was written by Claude (Anthropic). Version 1 took one evening in November 2026; version 2 took several weekend sessions at the end of that month. I played each build, said what was wrong, and chose what stayed.
 
 ## Known limits
 
-* Tested in Chrome on a laptop and at phone size. Firefox and Safari are untested.
-* Balance of duels II to V has had little play-testing.
-* The score is generated, not composed, and was mixed by measurement.
+* Tested in Chrome on a laptop and on a phone. Firefox and Safari, including sound on iPhone, are not fully tested yet.
+* Difficulty was tuned with bot play-tests and my own play. Feedback on the later fights is welcome.
 
 ## Official versions
 
@@ -79,3 +93,4 @@ If you find it anywhere else, it is an unofficial copy.
 
 Versions published before 23 November 2026 were MIT-licensed.
 
+The bundled fonts are © Vernon Adams (Anton) and Production Type (Newsreader), under the SIL Open Font License 1.1.
