@@ -334,7 +334,7 @@ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: redu
 // heavy = breaks a guard, must be cut. ring = cannot be cut, must be guarded. feint = fades, then the real one.
 const PH={
  single:[['line',0]], pair:[['line',0],['line',.42]], edges2:[['edge',0],['edge',.32]], edges3:[['edge',0],['edge',.28],['edge',.56]],
- mix:[['line',0],['edge',.4]], ring:[['ring',0]], ringline:[['ring',0],['line',.75]], heavy:[['heavy',0]],
+ mix:[['line',0],['edge',.4]], ring:[['ring',0]], ringline:[['ring',0],['line',1.4]], heavy:[['heavy',0]],
  lineheavy:[['line',0],['heavy',.5]], feint:[['feint',0]], feintheavy:[['feint',0],['heavy',.4]], storm:[['edge',0],['edge',.25],['line',.5],['ring',.95]],
  fast2:[['fast',0],['fast',.22]], stains:[['stain',0],['stain',.35]], fastmix:[['edge',0],['fast',.3]], ringheavy:[['ring',0],['heavy',.7]], feintedge:[['feint',0],['edge',.45]]
 };
@@ -345,14 +345,14 @@ const DEFS=[
   m1:{single:1},m2:{single:.6,pair:.4},m3:{pair:.5,fast2:.3,single:.2}},
 // Order (29 Nov): The Bellwether is II and teaches the openings rule, red rings and Break (no thick lines: the
 // Magistrate teaches those); Nine Crows is III and teaches edge lines and fast lines. HP stays with each opponent.
- {num:'II', name:'The Bellwether',   shape:'ram',   line:'Where its bell goes, the rest follow.',        hp:150,tele:1.15,gap:[1.4,2.0],dmg:16,stag:1.2, tall:.40,wide:.26,roam:.05,guardP:.5, wary:0,
-  m1:{ring:.35,single:.3,guard:.35},m2:{ringline:.4,ring:.2,guard:.4},m3:{ringline:.4,ring:.2,pair:.15,guard:.25}},
- {num:'III',name:'Nine Crows',       shape:'crows', line:'Nine of them. Each cut leaves fewer.',         hp:120,tele:1.15,gap:[1.2,1.8],dmg:13,stag:1.2, tall:.36,wide:.26,roam:.2, guardP:0,  wary:0,dash:true,
+ {num:'II', name:'The Bellwether',   shape:'ram',   line:'Where its bell goes, the rest follow.',        hp:165,tele:1.0, gap:[1.2,1.7], dmg:17,stag:1.1, tall:.40,wide:.26,roam:.05,guardP:.5, wary:0,
+  m1:{ring:.3,single:.2,pair:.15,guard:.35},m2:{ringline:.45,pair:.15,guard:.4},m3:{ringline:.4,ring:.15,pair:.25,guard:.2}},
+ {num:'III',name:'Nine Crows',       shape:'crows', line:'Nine of them. Each cut leaves fewer.',         hp:145,tele:.98,gap:[1.0,1.5],dmg:15,stag:1.0, tall:.36,wide:.26,roam:.2, guardP:0,  wary:0,dash:true,
   m1:{edges2:.45,mix:.3,single:.25},m2:{edges3:.5,edges2:.2,mix:.3},m3:{edges3:.35,fastmix:.35,pair:.3}},
- {num:'IV', name:'Winter Magistrate',shape:'mag',   line:'It shows one line and means another.',         hp:170,tele:.95, gap:[1.1,1.7],dmg:17,stag:1.1, tall:.50,wide:.16,roam:.1, guardP:.35,wary:.5,
+ {num:'IV', name:'Winter Magistrate',shape:'mag',   line:'It shows one line and means another.',         hp:200,tele:.82, gap:[.9,1.35],dmg:20,stag:.95,tall:.50,wide:.16,roam:.1, guardP:.4, wary:.55,
   m1:{feint:.35,heavy:.25,pair:.2,guard:.2},m2:{feintheavy:.4,lineheavy:.25,feint:.15,guard:.2},m3:{feintedge:.2,feintheavy:.25,ringline:.2,edges3:.15,guard:.2}},
- {num:'V',  name:'The Unsigned',     shape:'cuttle',line:'The ink was always its own.',                  hp:210,tele:.85, gap:[.9,1.4], dmg:18,stag:1.0, tall:.50,wide:.24,roam:.14,guardP:.3, wary:.3,flip:true,
-  m1:{edges2:.25,ring:.2,feint:.2,heavy:.2,pair:.15},m2:{edges3:.2,ringline:.2,lineheavy:.2,feintheavy:.2,guard:.2},m3:{storm:.2,edges3:.1,ringheavy:.15,feintheavy:.15,lineheavy:.2,stains:.2}}
+ {num:'V',  name:'The Unsigned',     shape:'cuttle',line:'The ink was always its own.',                  hp:250,tele:.76, gap:[.8,1.2], dmg:20,stag:.85,tall:.50,wide:.24,roam:.14,guardP:.15,wary:.4,flip:true,
+  m1:{edges2:.25,ring:.2,feint:.2,heavy:.2,pair:.15},m2:{edges3:.25,ringline:.2,lineheavy:.2,feintheavy:.25,guard:.1},m3:{storm:.2,edges3:.1,ringheavy:.15,feintheavy:.15,lineheavy:.2,stains:.2}}
 ];
 const PHASE_MUL=[1,.92,.84];
 // Three marks per opponent: Cut down (win), Unmarked (win without being struck), Signature (its lesson).
@@ -921,10 +921,11 @@ function phaseChange(e,ph){
   if(AC)duck(.02,.7);sfx.toll();musicLayer(ph); // the music changes layer on the next bar line
   if(e.def.flip&&ph===1){label('drink','ink','It drinks your ink. Land openings to steal it back.')}
   if(e.def.flip&&ph===2&&!e.turned){ // the page turns
-    e.turned=true;flip=true;applyTheme();shake=1;hitstop=.3;
+    e.turned=true;flip=true;applyTheme();shake=1;hitstop=.3;player.ink=Math.max(player.ink,60); // never start the last phase empty
+   
     for(let i=0;i<3;i++)splat(e.x,e.y,30,U*2.4,false);
     word('THE PAGE TURNS',S.x+S.w*.5,S.y+S.h*.5,U*.12,{rot:-.05,life:1.5,red:true});sfx.turn();
-    label('turn','ink','Your ink no longer refills on its own. Parry to fill it.');
+    label('turn','ink','Your ink refills slowly now. Parry to fill it.');
   }
 }
 const charging=()=>ptr.down&&!ptr.moved&&ptr.charge>0;
@@ -1044,18 +1045,22 @@ function finishStroke(){
   const e=enemy;if(!e||e.state==='dead')return;
   if(e.state==='sign'){trySign(e,a,b);return}
   // 1. cut red lines: parry. One stroke can cut several. Counts on the whole line you can see.
-  let parried=0,perfectAny=false,px0=0,py0=0;
+  let parried=0,perfectAny=false,px0=0,py0=0,baited=false,bx0=0,by0=0;
   for(let j=e.attacks.length-1;j>=0;j--){
     const at=e.attacks[j];if(at.t<0||at.kind==='ring')continue;
+    if(at.feint){const tp=tipOf(at,.1);let hit=null;for(let i=1;i<rs.length&&!hit;i++)hit=segInt(rs[i-1],rs[i],{x:at.ax,y:at.ay},tp);
+      if(hit){e.attacks.splice(j,1);spawn(e,'line',0,.55);e.attacks[e.attacks.length-1].fromFeint=true;baited=true;bx0=hit.x;by0=hit.y}continue}
     const tens=clamp((at.t/at.dur-.6)/.4,0,1),end=tens>0&&!at.feint?{x:at.bx,y:at.by}:tipOf(at,.1),o={x:at.ax,y:at.ay};
     for(let i=1;i<rs.length;i++){const p=segInt(rs[i-1],rs[i],o,end);
       if(p){const perfect=at.t/at.dur>.7;e.attacks.splice(j,1);parried++;stats.parry++;if(perfect){perfectAny=true;stats.perfects++}if(at.fromFeint)stats.feintParries++;stats.chain++;stats.bestChain=Math.max(stats.bestChain,stats.chain);if(at.kind==='heavy')shake=1;
         splat(p.x,p.y,22,U*1.3,true);if(!parried||parried===1){px0=p.x;py0=p.y}break}}
   }
+  if(baited&&!parried){word('BAIT',bx0,by0-U*.07,U*.08,{red:true});sfx.clang();shake=Math.max(shake,.3);stats.chain=0;
+    once('bait','That line was bait. Wait for it to fade: the real one follows.',5);return}
   if(parried){
     word(perfectAny?'PERFECT':parried>1?'PARRY ×'+parried:'PARRY',px0,py0-U*.09,U*(perfectAny?.13:.11),{red:true});
     sfx.parry();hitstop=.09;shake=Math.max(shake,.45);
-    if(perfectAny)player.ink=Math.min(100,player.ink+22);else if(e.turned)player.ink=Math.min(100,player.ink+12);
+    if(perfectAny)player.ink=Math.min(100,player.ink+22);else if(e.turned)player.ink=Math.min(100,player.ink+16);
     if(!e.attacks.length)stagger(e,e.def.stag+(perfectAny?.5:0));
     if(tut&&tut.beat===2&&e.state==='stagger'){tut.ok=1;coach("It's reeling. Cut it now.",0,'t2')}
     return;
@@ -1338,7 +1343,7 @@ function loop(now){
       fightT+=dt;
       if(ptr.down&&!ptr.moved)ptr.charge=clamp((now-ptr.downT-250)/750,0,1);
       player.guardT=Math.max(0,player.guardT-dt);
-      const e0=enemy,refill=e0.turned?4:19; // after the page turns, ink barely refills: parries fill it
+      const e0=enemy,refill=e0.turned?9:19; // after the page turns, ink refills slowly (net ~+4/s against its drink): parries fill it
       if(player.inkWait>0)player.inkWait-=dt;else player.ink=Math.min(100,player.ink+refill*dt);
       if(isDaily&&daily.twist.k==='slowink'&&player.inkWait<=0)player.ink=Math.max(0,player.ink-refill*.5*dt);
       if(e0.def.flip&&e0.phase>=1&&e0.state!=='stagger'&&e0.state!=='dead'&&e0.state!=='sign')player.ink=Math.max(0,player.ink-5*dt); // it drinks

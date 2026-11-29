@@ -32,7 +32,7 @@ Every stroke and guard spends ink. Run dry and your strokes do nothing until it 
 |Fast red line|Guard. It's too quick to cut comfortably.|
 |Thick red line|Cut it. A guard shatters.|
 |Red ring growing outward|Guard. It cannot be cut.|
-|Red line that fades|A feint. The real one follows.|
+|Red line that fades|A feint. Let it fade: cut it early and the real one comes at once.|
 
 Keys: `P` pause, `Space` guard, `T` light/dark, `M` mute. `Esc` is left alone so it can always leave fullscreen. **Settings** (top right) holds the theme, separate music and sound volumes, and the tutorial replay.
 
