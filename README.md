@@ -89,6 +89,7 @@ If you find it anywhere else, it is an unofficial copy.
 
 ## Licence
 
+
 © 2026 Mohib Ur Rehman. All rights reserved. You can play it and read the code, but you may not copy, re-upload, modify or sell it without my permission. See `LICENSE`.
 
 Versions published before 23 November 2026 were MIT-licensed.
