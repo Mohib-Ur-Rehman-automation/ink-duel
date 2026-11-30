@@ -6,6 +6,8 @@ A one-screen browser game where the stroke you draw is the attack. Five opponent
 
 **Play it:** https://mohiburrehman.itch.io/ink-duel or https://mohib-ur-rehman-automation.github.io/ink-duel/
 
+**Trailer:** https://youtu.be/po0fJlDG0Bw
+
 > They took your name, stroke by stroke. Cut it back.
 
 ## How to play
@@ -66,6 +68,9 @@ Everything is in `index.html`: about 1,500 lines of plain HTML and JavaScript on
 
 ## What's new in v2
 
+Current version: **v2.0** (1 December 2026).
+
+
 A real tutorial, three phases per opponent, perfect guards and the openings rule, a new guard (tap instead of drawing a circle), the name seal, marks, Daily Duel, a written score, separate music and sound volumes, a redesigned title and result screens, a new opponent order, and full support for phones and big screens.
 
 ## How it was made
@@ -74,7 +79,7 @@ Designed and directed by Mohib Ur Rehman. The code was written by Claude (Anthro
 
 ## Known limits
 
-* Tested in Chrome on a laptop and on a phone. Firefox and Safari, including sound on iPhone, are not fully tested yet.
+* Tested in Chrome on a laptop and on a phone, and on an iPhone 13 Pro with sound. Firefox is not fully tested yet.
 * Difficulty was tuned with bot play-tests and my own play. Feedback on the later fights is welcome.
 
 ## Official versions
