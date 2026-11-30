@@ -3,6 +3,7 @@
   Ink Duel
   Copyright (c) 2026 Mohib Ur Rehman. All rights reserved.
   Designed and directed by Mohib Ur Rehman.
+  Version 2.0 (1 December 2026)
   Official versions: https://mohib-ur-rehman-automation.github.io/ink-duel/
                      https://github.com/Mohib-Ur-Rehman-automation/ink-duel
   You may play this game and read this code. You may not copy, re-upload,
@@ -51,17 +52,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crossh
 body.fighting #bPause{display:block}
 #bSet[aria-expanded=true]{background:var(--ink);color:var(--paper)}
 /* settings: one small panel under the bar instead of a row of toggles */
-#settings{position:fixed;z-index:6;right:calc(16px + env(safe-area-inset-right));top:70px;width:min(320px,calc(100vw - 32px));background:var(--paper);color:var(--ink);
-  border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--mute);padding:14px 16px 16px;display:grid;gap:12px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+#settings{position:fixed;z-index:6;right:calc(16px + env(safe-area-inset-right));top:70px;width:min(max(320px,calc(400 * var(--u))),calc(100vw - 32px));background:var(--paper);color:var(--ink);
+  border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--mute);padding:max(14px,calc(16 * var(--u))) max(16px,calc(20 * var(--u))) max(16px,calc(20 * var(--u)));display:grid;gap:max(12px,calc(14 * var(--u)));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
   font:400 max(13px,calc(15 * var(--u)))/1 var(--display);letter-spacing:.14em;text-transform:uppercase}
 #settings[hidden]{display:none}
-.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:36px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:max(36px,calc(44 * var(--u)))}
 .srow small{color:var(--mute);font-size:.8em;margin-left:.35em}
 .seg{display:flex}
 .seg button,#bMute{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--ink);padding:.6em .8em .5em;cursor:pointer;min-width:64px;min-height:36px}
 .seg button+button{border-left:0}
 .seg button[aria-pressed=true],#bMute[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-#settings input[type=range]{flex:1;max-width:170px;min-width:0;accent-color:var(--red);height:32px;cursor:pointer}
+#settings input[type=range]{flex:1;max-width:max(170px,calc(210 * var(--u)));min-width:0;accent-color:var(--red);height:32px;cursor:pointer}
 @media (pointer:coarse){.seg button,#bMute{min-height:44px}#settings input[type=range]{height:44px}}
 #bHow{display:none;justify-self:start}
 body.on-title.tut-done #bHow{display:block}
@@ -257,7 +258,7 @@ body.tutorial #bSkip{display:block}
 </div>
 
 <section id="title" class="screen on">
-  <div class="meta"><p id="credit">&copy; 2026 Mohib Ur Rehman</p><div class="prog"><span class="seal-slot"></span><span id="tMarks"></span></div></div>
+  <div class="meta"><p id="credit">&copy; 2026 Mohib Ur Rehman &middot; v2.0</p><div class="prog"><span class="seal-slot"></span><span id="tMarks"></span></div></div>
   <div class="hero">
     <div id="pv" aria-hidden="true"></div>
     <div class="pick"><p class="pnum" id="pvNum">I</p><h2 id="pvName">Hollow Reed</h2><div class="ladder" id="ladder" role="group" aria-label="Choose opponent"></div></div>
@@ -1277,6 +1278,7 @@ function drawHUD(){
   bar(pl+lw,y2,blen,player.ink/100,0,U*.007,3,low?P.red:P.ink);
   // labels: a short pointer at a bar the first time it matters
   const where={enemy:[pl+Math.min(W*.5,U*.6),ebY],you:[pl+lw+blen,y1],ink:[pl+lw+blen,y2]};
+  const placed=[];
   for(const l of labels){ // long labels wrap onto two or three lines on narrow screens
     const [bx,byy]=where[l.which],al=Math.min(1,l.t*4,(l.life-l.t)*2),fs=Math.max(14,U*.026),lh=fs*1.25;
     ctx.font='italic 500 '+fs+'px '+SERIF;
@@ -1284,6 +1286,8 @@ function drawHUD(){
     for(const wd of l.text.split(' ')){const tryL=cur+(cur==='← '?'':' ')+wd;if(ctx.measureText(tryL).width>maxW&&cur!=='← '){lines.push(cur);cur=wd}else cur=tryL}
     lines.push(cur);const tw=Math.max(...lines.map(t=>ctx.measureText(t).width)),bh=lines.length*lh+fs*.5;
     let x=bx+14,y=byy-bh/2;if(x+tw+fs*1.6>W-SAFE.r-8){x=Math.max(pl,W-SAFE.r-8-tw-fs*1.4);y=l.which!=='enemy'&&!portrait?Math.min(byy,y1)-fs*.9-bh:byy+fs*.9} // bars at the bottom: the label goes above them
+    for(const q of placed)if(x-6<q[2]&&x-6+tw+fs*1.2>q[0]&&y<q[3]&&y+bh>q[1])y=(y>=q[1]?q[3]+4:q[1]-4-bh); // a second label stacks next to the first
+    placed.push([x-6,y,x-6+tw+fs*1.2,y+bh]);
     ctx.globalAlpha=al*.92;ctx.fillStyle=P.paper;ctx.fillRect(x-6,y,tw+fs*1.2,bh);
     ctx.globalAlpha=al;ctx.fillStyle=P.red;ctx.fillRect(x-6,y,3,bh);
     ctx.fillStyle=P.ink;ctx.textBaseline='middle';lines.forEach((t,k)=>ctx.fillText(t,x+2,y+fs*.25+lh*(k+.5)));
