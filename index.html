@@ -3,7 +3,7 @@
   Ink Duel
   Copyright (c) 2026 Mohib Ur Rehman. All rights reserved.
   Designed and directed by Mohib Ur Rehman.
-  Version 2.0 (1 December 2026)
+  Version 2.1 (December 2026)
   Official versions: https://mohib-ur-rehman-automation.github.io/ink-duel/
                      https://github.com/Mohib-Ur-Rehman-automation/ink-duel
   You may play this game and read this code. You may not copy, re-upload,
@@ -59,13 +59,13 @@ body.fighting #bPause{display:block}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:max(36px,calc(44 * var(--u)))}
 .srow small{color:var(--mute);font-size:.8em;margin-left:.35em}
 .seg{display:flex}
-.seg button,#bMute{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--ink);padding:.6em .8em .5em;cursor:pointer;min-width:64px;min-height:36px}
+.seg button,#bMute,#bSlow{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--ink);padding:.6em .8em .5em;cursor:pointer;min-width:64px;min-height:36px}
 .seg button+button{border-left:0}
-.seg button[aria-pressed=true],#bMute[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg button[aria-pressed=true],#bMute[aria-pressed=true],#bSlow[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #settings input[type=range]{flex:1;max-width:max(170px,calc(210 * var(--u)));min-width:0;accent-color:var(--red);height:32px;cursor:pointer}
-@media (pointer:coarse){.seg button,#bMute{min-height:44px}#settings input[type=range]{height:44px}}
+@media (pointer:coarse){.seg button,#bMute,#bSlow{min-height:44px}#settings input[type=range]{height:44px}}
 #bHow{display:none;justify-self:start}
-body.on-title.tut-done #bHow{display:block}
+body.on-title #bHow{display:block} /* How to play from the first load */
 
 /* screens: text sits on the page, strokes pass through. Every screen lives on the same stage as the
    fight: full height, at most 2:1 wide, centred. */
@@ -91,7 +91,7 @@ body.on-title.tut-done #bHow{display:block}
 #title.on{display:block}
 #title>*{position:absolute}
 #title .meta{left:var(--pl);top:var(--pt);display:grid;gap:calc(10 * var(--u));justify-items:start}
-#credit{font:400 max(11px,calc(13 * var(--u)))/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+#credit{font:400 max(11px,calc(13 * var(--u)))/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);pointer-events:auto;cursor:default}
 .prog{display:none;align-items:center;gap:10px;font:400 max(11px,calc(15 * var(--u)))/1.2 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 body.tut-done .prog{display:flex}
 #title .hero{left:41%;right:calc(var(--pr) + max(140px,calc(250 * var(--u))) + 16px);top:max(calc(var(--pt) + 8 * var(--u)),calc(64px + env(safe-area-inset-top)));bottom:var(--pb);display:flex;flex-direction:column;align-items:center;gap:calc(12 * var(--u))}
@@ -108,6 +108,7 @@ body.tut-done .prog{display:flex}
 #title .start{right:var(--pr);bottom:var(--pb);display:grid;gap:calc(16 * var(--u));justify-items:end}
 #bBegin{font-size:max(22px,calc(40 * var(--u)))}
 #bDaily{display:none}
+@media (max-aspect-ratio:23/20){#title .start{flex-wrap:wrap}#title .start .link{flex:1 1 auto}#bBegin{flex:1 1 100%}}
 body.tut-done #bDaily{display:block}
 #bDaily small{display:block;margin-top:.45em;font-size:.78em;letter-spacing:.12em;color:var(--mute)}
 @media (max-height:440px) and (min-aspect-ratio:23/20){#title .tag{display:none}}
@@ -191,6 +192,9 @@ body.tut-done #bDaily{display:block}
 #end .verdict{font-size:max(40px,calc(170 * var(--u)));line-height:.9;letter-spacing:.02em}
 .verdict small{display:block;font:400 max(18px,calc(46 * var(--u)))/1.1 var(--display);letter-spacing:.04em;margin-bottom:.35em;text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:.12em}
 #result.lost .verdict{color:var(--red)}
+#rCoach{max-width:32em;border-left:3px solid var(--red);padding:.25em .6em .25em .7em;margin-bottom:calc(14 * var(--u));color:var(--ink);background:color-mix(in srgb,var(--paper) 90%,transparent)} /* readable over the fight's ink */
+#rCoach:empty{display:none}
+#bDrill{display:none}#result.drill #bDrill{display:inline-block}
 #result.lost .verdict small{text-decoration:none;color:var(--ink)}
 .foot{grid-column:1 / 3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;padding-top:calc(28 * var(--u))}
 .stats{display:flex;gap:max(16px,calc(44 * var(--u)))}
@@ -227,12 +231,14 @@ body.tut-done #bDaily{display:block}
   font:italic 500 max(16px,calc(23 * var(--u)))/1.3 var(--serif);color:var(--ink);background:color-mix(in srgb,var(--paper) 88%,transparent);
   padding:.35em .7em;width:max-content;max-width:min(24em,86vw);border-bottom:3px solid var(--red);transform:translate(-50%,0)}
 #coach.on{opacity:1}
+#paused.on~#coach{visibility:hidden} /* the pause screen (and its Title button) always sits on top */
 #bSkip{position:fixed;z-index:5;display:none;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));
   font:400 max(12px,calc(14 * var(--u)))/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);background:var(--paper);border:1.5px solid var(--mute);padding:8px 10px 7px;cursor:pointer;min-height:36px}
 @media (pointer:coarse){#bSkip{min-height:44px}}
 body.tutorial #bSkip{display:block}
-#paused{place-items:center;left:0;right:0;background:color-mix(in srgb,var(--paper) 80%,transparent);pointer-events:auto} /* the fight dims behind PAUSED so the word never sits on the opponent */
+#paused{align-content:center;justify-items:center;gap:max(14px,calc(22 * var(--u)));left:0;right:0;background:color-mix(in srgb,var(--paper) 80%,transparent);pointer-events:auto} /* the fight dims behind PAUSED so the word never sits on the opponent */
 #paused div{font:400 max(48px,min(calc(180 * var(--u)),22vw))/1 var(--display)}
+#pTitle{font-size:max(16px,calc(22 * var(--u)))}
 
 /* unofficial-copy notice */
 #unofficial{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;padding:8px 14px;background:var(--ink);color:var(--paper);
@@ -254,17 +260,18 @@ body.tutorial #bSkip{display:block}
   <label class="srow"><span>Music</span><input type="range" id="vMusic" min="0" max="100" step="5" aria-label="Music volume"></label>
   <label class="srow"><span>Sound</span><input type="range" id="vSfx" min="0" max="100" step="5" aria-label="Sound effects volume"></label>
   <div class="srow"><span>Mute all <small>M</small></span><button type="button" id="bMute" aria-pressed="false">Off</button></div>
+  <div class="srow"><span>Slow ink <small>fights at 85% speed</small></span><button type="button" id="bSlow" aria-pressed="false">Off</button></div>
   <button type="button" id="bHow" class="link">How to play</button>
 </div>
 
 <section id="title" class="screen on">
-  <div class="meta"><p id="credit">&copy; 2026 Mohib Ur Rehman &middot; v2.0</p><div class="prog"><span class="seal-slot"></span><span id="tMarks"></span></div></div>
+  <div class="meta"><p id="credit">&copy; 2026 Mohib Ur Rehman &middot; v2.1</p><div class="prog"><span class="seal-slot"></span><span id="tMarks"></span></div></div>
   <div class="hero">
     <div id="pv" aria-hidden="true"></div>
     <div class="pick"><p class="pnum" id="pvNum">I</p><h2 id="pvName">Hollow Reed</h2><div class="ladder" id="ladder" role="group" aria-label="Choose opponent"></div></div>
   </div>
   <div class="brand"><div class="tag"><p>They took your name,<br>stroke by stroke.<br><b>Cut it back.</b></p></div><h1>Ink<span>Duel<em>.</em></span></h1></div>
-  <div class="start"><button class="link" id="bDaily" type="button">Daily duel</button><button class="go" id="bBegin" type="button">Begin</button></div>
+  <div class="start"><button class="link" id="bHow2" type="button">How to play</button><button class="link" id="bDaily" type="button">Daily duel</button><button class="go" id="bBegin" type="button">Begin</button></div>
 </section>
 
 <section id="card" class="screen">
@@ -279,7 +286,7 @@ body.tutorial #bSkip{display:block}
   <div class="bigseal seal-slot"></div>
   <div class="verdict"><small id="rName"></small><span id="rWord"></span></div>
   <div class="foot">
-    <div class="left"><div class="got"><span id="rGot"></span></div>
+    <div class="left"><div class="got"><span id="rGot"></span></div><p class="it" id="rCoach"></p>
     <ul class="marks" id="rMarks"></ul>
     <div class="stats">
       <div><b id="sTime">0.0</b><span>seconds</span></div>
@@ -287,6 +294,7 @@ body.tutorial #bSkip{display:block}
       <div><b id="sHits">0</b><span>times struck</span></div>
     </div></div>
     <div class="acts">
+      <button class="go ghost" id="bDrill" type="button">Drill</button>
       <button class="go ghost" id="bAgain" type="button">Again</button>
       <button class="go ghost" id="bHome" type="button">Title</button>
       <button class="go" id="bNext" type="button">Next</button>
@@ -303,7 +311,7 @@ body.tutorial #bSkip{display:block}
   </div>
 </section>
 
-<section id="paused" class="screen"><div>PAUSED</div></section>
+<section id="paused" class="screen"><div>PAUSED</div><p class="it" id="pHow">Click to resume</p><button class="go ghost" id="pTitle" type="button">Title</button></section>
 <p id="hint" class="it" aria-live="polite"></p>
 <p id="coach" aria-live="polite"></p>
 <button id="bSkip" type="button">Skip tutorial</button>
@@ -347,7 +355,7 @@ const DEFS=[
 // Order (29 Nov): The Bellwether is II and teaches the openings rule, red rings and Break (no thick lines: the
 // Magistrate teaches those); Nine Crows is III and teaches edge lines and fast lines. HP stays with each opponent.
  {num:'II', name:'The Bellwether',   shape:'ram',   line:'Where its bell goes, the rest follow.',        hp:165,tele:1.0, gap:[1.2,1.7], dmg:17,stag:1.1, tall:.40,wide:.26,roam:.05,guardP:.5, wary:0,
-  m1:{ring:.3,single:.2,pair:.15,guard:.35},m2:{ringline:.45,pair:.15,guard:.4},m3:{ringline:.4,ring:.15,pair:.25,guard:.2}},
+  m1:{ring:.4,single:.35,pair:.25},m2:{ringline:.45,pair:.3,single:.25},m3:{ringline:.35,ring:.15,pair:.2,guard:.3}}, // one lesson per phase: rings, then chip damage (plain cuts only chip), then its guard and Break
  {num:'III',name:'Nine Crows',       shape:'crows', line:'Nine of them. Each cut leaves fewer.',         hp:145,tele:.98,gap:[1.0,1.5],dmg:15,stag:1.0, tall:.36,wide:.26,roam:.2, guardP:0,  wary:0,dash:true,
   m1:{edges2:.45,mix:.3,single:.25},m2:{edges3:.5,edges2:.2,mix:.3},m3:{edges3:.35,fastmix:.35,pair:.3}},
  {num:'IV', name:'Winter Magistrate',shape:'mag',   line:'It shows one line and means another.',         hp:200,tele:.82, gap:[.9,1.35],dmg:20,stag:.95,tall:.50,wide:.16,roam:.1, guardP:.4, wary:.55,
@@ -365,13 +373,13 @@ const SIG=[
  {t:'Win without going DRY',ok:s=>s.dry===0}];
 
 /* ---------- state ---------- */
-let W=0,H=0,U=1,DPR=1;
+let W=0,H=0,U=1,DPR=1,fightW=1;
 // The stage is where the fight happens: full height, at most 2:1 wide, centred. Extra width is just paper.
 const S={x:0,y:0,w:1,h:1};
 // notch / rounded-corner insets, read from CSS env() through a hidden probe
 const SAFE={t:0,r:0,b:0,l:0};
 function readSafe(){const p=document.getElementById('safe');if(!p)return;const cs=getComputedStyle(p);SAFE.t=parseFloat(cs.paddingTop)||0;SAFE.r=parseFloat(cs.paddingRight)||0;SAFE.b=parseFloat(cs.paddingBottom)||0;SAFE.l=parseFloat(cs.paddingLeft)||0}
-let dark=false,flip=false,soundOn=true,musicVol=1,sfxVol=1;
+let dark=false,flip=false,soundOn=true,musicVol=1,sfxVol=1,slowInk=false;
 let P={paper:'#E4EAEE',ink:'#0C0D11',red:'#D62F1B',inkRGB:'12,13,17'};
 let state='title',prevState='title',duel=0,unlocked=1,best=[0,0,0,0,0];
 let player,enemy,stats;
@@ -381,13 +389,31 @@ let marks=[0,0,0,0,0],daily=null,dailySave={day:'',best:0,streak:0,lastWin:''},i
 let hintTimer=0,tut=null,dryFlash=0,pv=null,fadeAcc=0,resFade=1,tutDone=false,coachTxt='',coachT=0,coachKey='',labels=[];
 const seen={}; // teaching messages already shown: saved, so they never come back on a retry or a reload
 const trailBins=[[],[],[],[],[],[]];
-const ptr={down:false,id:-1,pts:[],downT:0,dx:0,dy:0,moved:false,moveT:0,charge:0,x:0,y:0};
+const ptr={down:false,id:-1,pts:[],downT:0,downFT:0,preT:0,dx:0,dy:0,moved:false,moveT:0,charge:0,x:0,y:0,len:0,
+  type:'mouse',guarded:false,parried:0,perfect:false,baited:false,paid:0,dry:false,refunded:false,bonus:0,fastNote:false,slowAt:null,cutSound:false};
+let replayTut=false; // "How to play" replays Reed's beats without touching the saved progress
 
 // One save function for everything, so a portal's save system can plug in here later.
-function store(){try{localStorage.setItem('inkduel',JSON.stringify({ord:2,dark,soundOn,mv:musicVol,sv:sfxVol,unlocked,best,seen:Object.keys(seen),tutDone,marks,daily:dailySave}))}catch(_){}}
-function load(){try{const d=JSON.parse(localStorage.getItem('inkduel')||'null');if(d){dark=!!d.dark;soundOn=d.soundOn!==false;if(typeof d.mv==='number')musicVol=clamp(d.mv,0,1);if(typeof d.sv==='number')sfxVol=clamp(d.sv,0,1);
+function store(){try{localStorage.setItem('inkduel',JSON.stringify({ord:2,dark,soundOn,slow:slowInk,mv:musicVol,sv:sfxVol,unlocked,best,seen:Object.keys(seen),tutDone,marks,daily:dailySave}))}catch(_){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('inkduel')||'null');if(d){dark=!!d.dark;soundOn=d.soundOn!==false;slowInk=!!d.slow;if(typeof d.mv==='number')musicVol=clamp(d.mv,0,1);if(typeof d.sv==='number')sfxVol=clamp(d.sv,0,1);
   unlocked=clamp(d.unlocked|0,1,5);if(Array.isArray(d.seen))for(const k of d.seen)seen[k]=1;tutDone=!!d.tutDone;if(Array.isArray(d.marks)&&d.marks.length===5)marks=d.marks.map(n=>n|0);if(d.daily&&typeof d.daily==='object')dailySave=Object.assign(dailySave,d.daily);if(Array.isArray(d.best)&&d.best.length===5)best=d.best.map(Number);
-  if(d.ord!==2){[best[1],best[2]]=[best[2],best[1]];[marks[1],marks[2]]=[marks[2],marks[1]];store()}}}catch(_){}} // saves from before the II/III swap
+  if(d.ord!==2){[best[1],best[2]]=[best[2],best[1]];[marks[1],marks[2]]=[marks[2],marks[1]];store()}
+  for(const k in SHOWN_BY)if(best[SHOWN_BY[k]]>0)seen['show_'+k]=1}}catch(_){}} // saves from before the II/III swap; a returning player who beat an opponent already knows what it introduced
+
+/* ---------- anonymous play counts (GoatCounter) ----------
+   Fight start, win, loss (and what hit you most), tutorial done or skipped, Drill, Slow ink, input type and script
+   errors, so we can see where players stop. No cookies and nothing personal; only sent
+   from the official hosts. */
+const GC_CODE='inkduel';
+const gcSent={};
+function track(ev,once){
+  if(!GC_CODE||!/(^|\.)(itch\.io|itch\.zone|hwcdn\.net|github\.io|crazygames\.com|crazygames\.io)$/.test(location.hostname))return;
+  if(once){if(gcSent[ev])return;gcSent[ev]=1}
+  try{const i=new Image();i.src='https://'+GC_CODE+'.goatcounter.com/count?e=1&p='+encodeURIComponent(ev)+'&t='+encodeURIComponent(ev)+
+    '&s='+encodeURIComponent(innerWidth+','+innerHeight+','+(window.devicePixelRatio||1))+(navigator.webdriver?'&b=153':'')+'&rnd='+Math.random().toString(36).slice(2)}catch(_){}
+}
+window.addEventListener('error',e=>track('error: '+String(e&&e.message||'?').slice(0,80),true));
+window.addEventListener('unhandledrejection',e=>track('error: '+String(e&&e.reason||'?').slice(0,80),true));
 
 /* ---------- theme, paper ---------- */
 function applyTheme(){
@@ -398,29 +424,36 @@ function applyTheme(){
   makePaper();
   if(stain.width){sctx.save();sctx.setTransform(1,0,0,1,0,0);sctx.globalCompositeOperation='source-in';sctx.fillStyle=P.ink;sctx.fillRect(0,0,stain.width,stain.height);sctx.restore()}
 }
-function makePaper(){
-  const d=dark!==flip,w=Math.max(2,Math.ceil(W/2)),h=Math.max(2,Math.ceil(H/2));
-  paper.width=w;paper.height=h;
-  pctx.fillStyle=P.paper;pctx.fillRect(0,0,w,h);
+function buildPaper(d,w,h){
+  const cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;const pctx=cv2.getContext('2d'),inkRGB=d?'210,216,222':'12,13,17';
+  pctx.fillStyle=d?'#090A0E':'#E4EAEE';pctx.fillRect(0,0,w,h);
   const id=pctx.getImageData(0,0,w,h),a=id.data,amp=d?9:11;
   for(let i=0;i<a.length;i+=4){const n=(Math.random()-.5)*amp;a[i]+=n;a[i+1]+=n;a[i+2]+=n}
   pctx.putImageData(id,0,0);
   pctx.lineWidth=.6;
   for(let i=0;i<280;i++){
     const x=Math.random()*w,y=Math.random()*h,an=Math.random()*TAU,l=6+Math.random()*28;
-    pctx.strokeStyle='rgba('+P.inkRGB+','+(.02+Math.random()*.05)+')';
+    pctx.strokeStyle='rgba('+inkRGB+','+(.02+Math.random()*.05)+')';
     pctx.beginPath();pctx.moveTo(x,y);
     pctx.quadraticCurveTo(x+Math.cos(an)*l*.5+rand(-4,4),y+Math.sin(an)*l*.5+rand(-4,4),x+Math.cos(an)*l,y+Math.sin(an)*l);pctx.stroke();
   }
   const g=pctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.32,w/2,h/2,Math.max(w,h)*.78);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,d?'rgba(0,0,0,.55)':'rgba(12,13,17,.11)');
   pctx.fillStyle=g;pctx.fillRect(0,0,w,h);
+  return cv2;
 }
+// The paper texture is built once per screen size and theme and kept, so the Unsigned's page turn (and the T key)
+// swaps sheets instead of rebuilding one mid-fight (it cost ~30 ms at 4K)
+const paperCache={};
+const paperKey=d=>Math.max(2,Math.ceil(W/2))+'x'+Math.max(2,Math.ceil(H/2))+(d?'d':'l');
+function prePaper(d){const k=paperKey(d);if(!paperCache[k]){const sz=k.slice(0,-1);for(const q in paperCache)if(q.slice(0,-1)!==sz)delete paperCache[q];
+  paperCache[k]=buildPaper(d,Math.max(2,Math.ceil(W/2)),Math.max(2,Math.ceil(H/2)))}return paperCache[k]}
+function makePaper(){const c=prePaper(dark!==flip);paper.width=c.width;paper.height=c.height;pctx.drawImage(c,0,0)}
 // Quality: lowQ drops the pixel ratio to 1 and halves the effect budget. It switches on by itself
 // when frames run slow (see perfWatch), so weak laptops and 144 Hz screens stay smooth.
 let lowQ=false,maxP=260;
 function resize(){
-  const old={x:S.x,y:S.y,w:S.w,h:S.h},wasLand=W>H;
+  const old={x:S.x,y:S.y,w:S.w,h:S.h},wasLand=W>H,oldU=U;
   W=window.innerWidth||800;H=window.innerHeight||600;U=Math.min(W,H);DPR=lowQ?1:Math.min(window.devicePixelRatio||1,1.5);
   S.w=Math.min(W,H*2);S.h=H;S.x=(W-S.w)/2;S.y=0;readSafe();
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
@@ -435,17 +468,17 @@ function resize(){
   {const hn=$('#hint');if(hn)hn.style.bottom=(H<=W*1.05&&W<900)?Math.round(Math.max(16,U*.035)+SAFE.b+Math.max(34,U*.09))+'px':''}
   if(old.w>1)remapStage(old);
   if(enemy){const h=home();enemy.tx=h.x;enemy.ty=h.y;if(state!=='fight'){enemy.x=h.x;enemy.y=h.y}}
-  if(state==='fight'&&old.w>1&&wasLand!==(W>H))togglePause(); // rotated mid-fight: stop and let the player settle
+  if(state==='fight'&&old.w>1&&(wasLand!==(W>H)||Math.abs(W-fightW)/fightW>.15))pauseFight(); // rotated, or the width changed a lot since the fight started (Esc out of fullscreen, a window drag): stop and let the player settle
 }
 // After a resize or rotation, move everything in flight to the same spot on the new stage.
 function remapStage(o){
   const fx=x=>S.x+(x-o.x)/o.w*S.w,fy=y=>S.y+(y-o.y)/o.h*S.h,k=Math.min(W,H)/Math.min(o.w,o.h)||1;
   if(enemy){enemy.x=fx(enemy.x);enemy.y=fy(enemy.y);
-    for(const a of enemy.attacks){a.ax=fx(a.ax);a.ay=fy(a.ay);if(a.kind==='ring'){a.R=Math.hypot(S.w,S.h)*.62}else{a.bx=fx(a.bx);a.by=fy(a.by);a.ang=Math.atan2(a.by-a.ay,a.bx-a.ax)}}}
+    for(const a of enemy.attacks){a.ax=fx(a.ax);a.ay=fy(a.ay);if(a.kind==='ring'){a.R=ringReach(a.ax,a.ay)}else{a.bx=fx(a.bx);a.by=fy(a.by);a.ang=Math.atan2(a.by-a.ay,a.bx-a.ax)}}}
   if(player&&player.ring){player.ring.x=fx(player.ring.x);player.ring.y=fy(player.ring.y);player.ring.r*=k}
   for(const p of particles){p.x=fx(p.x);p.y=fy(p.y);p.px=fx(p.px);p.py=fy(p.py)}
   for(const w of words){w.x=fx(w.x);w.y=fy(w.y)}
-  flashes.length=0;ptr.down=false;
+  flashes.length=0; // a press in progress carries on: its points are screen positions, where the finger still is
 }
 function setLowQ(on){if(lowQ===on)return;lowQ=on;maxP=on?120:260;if(particles.length>maxP)particles.length=maxP;resize()}
 // frame-time watch: if the median frame over ~1.5 s of fighting is slower than ~40 fps, drop quality once
@@ -622,6 +655,9 @@ const SF={
   dry(t){wood(sfxBus,t,.2)},
   warn(t){tone(sfxBus,nf(5),t,.09,'triangle',.16)},
   toll(t){duck(.5,.4);bell(sfxBus,nf(5)/2,t,.4,1.6)},
+  fleece(t){duck(.5,.35);nz(sfxBus,t,.26,'lowpass',520,110,.6,.7);tone(sfxBus,92,t,.28,'sine',.38,58);nz(sfxBus,t+.03,.18,'bandpass',1800,900,.06,2)}, // its guard goes up: a wool thud and a bristle
+  skid(t){nz(sfxBus,t,.13,'bandpass',700,260,.28,3);tone(sfxBus,150,t,.09,'triangle',.18,95)}, // a chip cut glancing off
+  phase(t){duck(.02,.7);taiko(sfxBus,t,.95);nz(sfxBus,t,.55,'lowpass',1400,90,.32)},
   turn(t){duck(.2,1);taiko(sfxBus,t,1);bell(sfxBus,nf(5),t,.35,2)},
   win(t){duck(.3,1.5);taiko(sfxBus,t,1);[0,2,4,5,7,9].forEach((n,i)=>pluck(sfxBus,nf(n),t+.25+i*.11,.5));bell(sfxBus,nf(10),t+1,.2,2.5)},
   lose(t){duck(.3,1.5);[7,5,3,1,0].forEach((n,i)=>pluck(sfxBus,nf(n),t+i*.22,.5));taiko(sfxBus,t+1.1,.8)}
@@ -747,19 +783,20 @@ function buildLadder(){
     if(i>=unlocked)b.disabled=true;if(i===duel)b.classList.add('sel');
     b.addEventListener('click',()=>{duel=i;buildLadder()});el.appendChild(b)});
 }
-function toTitle(){sealMark={i:-1,k:''};coach('');labels=[];document.body.classList.remove('tutorial');if(flip){flip=false;applyTheme()}setMusic('title');setState('title');enemy=null;particles=[];clearStain();hint('');duel=Math.min(duel,unlocked-1);buildLadder();show('title')}
+function toTitle(){sealMark={i:-1,k:''};tut=null;drill=null;replayTut=false;ptr.down=false;words=[];flashes=[];hurt=0;coach('');labels=[];document.body.classList.remove('tutorial');if(flip){flip=false;applyTheme()}setMusic('title');setState('title');enemy=null;particles=[];clearStain();hint('');duel=Math.min(duel,unlocked-1);buildLadder();show('title')}
 function toCard(i,skipCard,defOverride){
+  drill=null;$('#result').classList.remove('drill');
   if(!defOverride){isDaily=false;daily=null}
   duel=i;sealMark={i:-1,k:''};const d=defOverride||DEFS[i],h=home();
   if(flip){flip=false;applyTheme()}
   clearStain();particles=[];words=[];flashes=[];labels=[];phaseMul=1;hurt=0;slow=0;hitstop=0;coach('');
-  player={hp:100,lag:100,ink:100,guardT:0,ring:null,inkWait:0};
+  player={hp:100,lag:100,ink:100,guardT:0,ring:null,inkWait:0,guardRun:0,lastGuard:-9,guardCost:GUARD_COST};
   enemy={def:d,hp:d.hp,lag:d.hp,x:h.x,y:h.y,tx:h.x,ty:h.y,state:'idle',next:1.4,stagT:0,guardT:0,recT:0,attacks:[],flash:0,seed:i*13.7+1,
     lean:0,alpha:1,blade:0,roamT:1,turned:false,dieT:0,phase:0,sc:1};
   {const h2=home();enemy.x=enemy.tx=h2.x;enemy.y=enemy.ty=h2.y}
-  stats={parry:0,hits:0,cuts:0,perfects:0,chain:0,bestChain:0,breaks:0,feintParries:0,dry:0};fightT=0;
+  stats={parry:0,hits:0,cuts:0,perfects:0,chain:0,bestChain:0,breaks:0,feintParries:0,dry:0,guards:0,hitBy:{},hitCharge:0};fightT=0;drill=null;
   // Hollow Reed, first time only: four hands-on beats. Afterwards (and on every retry) it is a normal fight.
-  tut=(i===0&&!tutDone)?{beat:1,t:0,ok:0,wait:0}:null;
+  tut=(i===0&&(!tutDone||replayTut))?{beat:1,t:0,ok:0,wait:0}:null;
   document.body.classList.toggle('tutorial',!!tut);
   $('#cNum').textContent=d.num;$('#cName').textContent=d.name;$('#cLine').textContent=d.line;
   if(defOverride)$('#cMarks').textContent='';else fillMarks($('#cMarks'),i,0,true); // daily duels have no marks
@@ -767,9 +804,13 @@ function toCard(i,skipCard,defOverride){
   if(tut||skipCard)startFight(); // first-time players land straight in beat 1; retries skip the card (under 2 s)
 }
 function startFight(){
-  setMusic('fight',duel);setState('fight');show('');
+  setMusic('fight',duel);setState('fight');show('');fightW=W;
   if(enemy){const h=home();enemy.tx=h.x;enemy.ty=h.y} // from the card box to its fighting spot
   if(tut)tutBeat(1);
+  // The first time ever, an opponent opens with the attack type it introduces (the Bellwether: one ring you can't lose)
+  if(enemy&&enemy.def.flip){const d=!(dark!==flip);window.requestIdleCallback?requestIdleCallback(()=>prePaper(d),{timeout:600}):setTimeout(()=>prePaper(d),300)} // the page-turn sheet, ready before it's needed
+  track('fight-'+(isDaily?'daily':enemy?enemy.def.num:'')+'-start');
+  if(enemy&&!tut&&!isDaily)for(const mv in enemy.def.m1){const k=newKind(mv);if(k&&SHOWN_BY[k]===duel){enemy.openLesson=k;break}}
 }
 // ---- the Hollow Reed tutorial ----
 function tutBeat(n){
@@ -779,8 +820,9 @@ function tutBeat(n){
   else if(n===2){e.next=1.2;coach('Cut the red line before it lands.',0,'t2')}
   else if(n===3){e.next=2.2;coach('Too fast to cut? Guard: '+guardHow()+'.',0,'t3')}
   else{ // the real fight
-    tutDone=true;store();e.hp=e.def.hp;e.lag=e.def.hp;e.next=1.6;player.hp=100;player.lag=100;player.ink=100;
-    coach('');word("NOW IT'S REAL",S.x+S.w*.5,S.y+S.h*.5,U*.11,{rot:-.04,life:1.6,red:true});sfx.toll();
+    if(!tutDone)track('tutorial-done',true);tutDone=true;replayTut=false;store();e.hp=e.def.hp;e.lag=e.def.hp;e.next=1.6;player.hp=100;player.lag=100;player.ink=100;
+    coach('Defend until it reels, then cut.',6,'t4');word("NOW IT'S REAL",S.x+S.w*.5,S.y+S.h*.5,U*.11,{rot:-.04,life:1.6,red:true});sfx.toll();
+    seen.show_fast=1;store(); // beat 3 already showed broken lines
     label('you','you','Your life. Lose it and the page is lost.');
   }
 }
@@ -809,9 +851,9 @@ function startDaily(skipCard){
   if(!skipCard){$('#cNum').textContent='D';$('#cName').textContent='Daily duel · '+daily.def.name;$('#cLine').textContent=daily.twist.t}
 }
 const dayGap=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
-function skipTutorial(){if(tut&&tut.beat<4)tutBeat(4)}
+function skipTutorial(){if(tut&&tut.beat<4){track('tutorial-skip',true);tutBeat(4)}}
 // Replay: Reed's four beats and its bar labels come back; every other bit of progress stays.
-function replayTutorial(){tutDone=false;for(const k of['lbl_enemy','lbl_you','lbl_ink'])delete seen[k];store();audio();toCard(0)}
+function replayTutorial(){replayTut=true;for(const k of['lbl_enemy','lbl_you','lbl_ink'])delete seen[k];store();audio();toCard(0)}
 function endFight(won){
   const t=fightT,e=enemy;coach('');labels=[];document.body.classList.remove('tutorial');
   const ul=$('#rMarks');ul.textContent='';lastNew=0;
@@ -830,6 +872,12 @@ function endFight(won){
     const n=best.filter(v=>v>0).length;
     $('#rGot').textContent=won?'Stroke '+n+' of 5 is yours again':'It had '+Math.max(1,Math.ceil(e.hp/e.def.hp*100))+'% left · your name stays taken';
   }
+  // the coach: what hit you most and the answer, plus how you defended. It sits on the result screen, so retries stay quiet.
+  const hb=stats.hitBy,top=Object.keys(hb).sort((x,y)=>hb[y]-hb[x])[0],grades=stats.parry+' parr'+(stats.parry===1?'y':'ies')+(stats.perfects?' ('+stats.perfects+' perfect)':'')+' · '+stats.guards+' guard'+(stats.guards===1?'':'s');
+  track('fight-'+(isDaily?'daily':e.def.num)+(won?'-win':'-loss-'+(top||'none')));
+  if(!won&&!isDaily){if(lossRun.i===duel)lossRun.n++;else{lossRun.i=duel;lossRun.n=1}lossRun.k=top||'line'}else if(won&&lossRun.i===duel)lossRun.n=0;
+  $('#rCoach').textContent=won?grades:(top?'Hit most by '+TEACH[top].name+' ('+hb[top]+'). '+TEACH[top].fix+' ':'')+'You made '+grades+'.'+(stats.hitCharge>=2?' '+stats.hitCharge+' hits came while you pooled ink: Break only into its guard ring or while it reels.':'')+(lossRun.n>=3&&!isDaily?' Drill: practise '+TEACH[lossRun.k].name+' where you can\'t lose.':'');
+  $('#result').classList.toggle('drill',!won&&!isDaily&&lossRun.n>=3);
   renderSeals();
   $('#result').classList.toggle('lost',!won);
   $('#rName').textContent=isDaily?'Daily duel · '+e.def.name:e.def.name;$('#rWord').textContent=won?'Cut down':'Erased';
@@ -846,9 +894,12 @@ function showEnd(){
   if(flip){flip=false;applyTheme()}
   setMusic('title');setState('end');show('end');
 }
+function pauseFight(){if(state==='fight')togglePause()} // only ever pauses: focus loss, a hidden tab, a big resize
+// Pause > Title: leave the fight with nothing saved, as if it never started
+function quitFight(){setPaused=false;openSettings(false);toTitle()}
 function togglePause(){
-  if(state==='fight'){prevState='fight';setState('paused');show('paused');ptr.down=false}
-  else if(state==='paused'){if(!$('#settings').hidden){setPaused=false;openSettings(false)}setState('fight');show('');last=performance.now()}
+  if(state==='fight'){prevState='fight';setState('paused');show('paused');ptr.down=false;$('#pHow').textContent=touchUI?'Tap to resume':'Click to resume · P'}
+  else if(state==='paused'){if(!$('#settings').hidden){setPaused=false;openSettings(false)}setState('fight');show('');last=performance.now();fightW=W}
 }
 
 /* ---------- teaching ---------- */
@@ -859,13 +910,65 @@ function clearCoach(key){if(!key||coachKey===key)coach('')}
 function once(k,text,ttl){if(seen[k]||state!=='fight')return;seen[k]=1;store();coach(text,ttl||5,k)}
 // label(): a pointer at a bar, the first time that bar matters.
 function label(k,which,text){if(seen['lbl_'+k]||state!=='fight')return;seen['lbl_'+k]=1;store();labels.push({which,text,t:0,life:4.5})}
+/* ---------- safe first showings and the Drill ----------
+   The first time ever an attack type appears, it comes slow and alone, can't hurt you, and keeps coming back until
+   you answer it once (guard or parry; a thick line has to be cut). The Drill, offered after 3 losses in a row against
+   one opponent, does the same at full speed for the attack that hit you most: 6 answers, then its card again. */
+const TEACH={
+ ring:{say:()=>"A red ring can't be cut. Guard as it reaches the dot: "+guardHow()+'.',name:'rings',fix:"Rings can't be cut: guard just as one reaches the dot.",once:'ring'},
+ edge:{say:()=>'This line starts at the page edge. Cut it or guard.',name:'edge lines',fix:'Edge lines start where the page edge flashes. Watch the edges, then cut or guard.',once:'edge'},
+ heavy:{say:()=>'A thick line breaks a guard. Cut it.',name:'thick lines',fix:'Thick lines break a guard: cut them.',once:'heavy'},
+ feint:{say:()=>'This line will fade. The real one follows: answer that one.',name:'lines after a feint',fix:'A line that fades is bait: let it go and answer the real one that follows.',once:'feint'},
+ fast:{say:()=>'A broken line is too fast to cut. Guard it: '+guardHow()+'.',name:'broken lines',fix:'Broken lines are too fast to cut: guard them.',once:'fast'},
+ stain:{say:()=>'Old ink rises from the stain. Cut it or guard.',name:'stain lines',fix:'After the page turns, old stains rise as lines. Watch the pulsing stains.',once:'stain'},
+ line:{say:()=>'Cut the red line before it lands, or guard.',name:'red lines',fix:'Cut across a red line before it lands, or guard. Defend until it reels, then cut.'}
+};
+const SHOWN_BY={ring:1,edge:2,fast:2,heavy:3,feint:3,stain:4}; // the opponent that first shows each type
+let drill=null;const lossRun={i:-1,n:0,k:''};
+function newKind(mv){if(!PH[mv])return null;for(const [k] of PH[mv])if(TEACH[k]&&k!=='line'&&!seen['show_'+k])return k;return null}
+function spawnTeach(e,k,lesson){
+  e.tx=e.x;e.ty=e.y;const n0=e.attacks.length;
+  spawn(e,k,0,lesson?(k==='ring'?1.6:1.9):1);
+  for(let i=n0;i<e.attacks.length;i++)e.attacks[i].teach=lesson?'lesson':'drill';
+  e.state='attack';if(k==='ring')sfx.toll();else sfx.warn();
+}
+function startLesson(e,k){e.lessonK=k;e.lessonMiss=0;const T=TEACH[k];if(T.once)seen[T.once]=1;coach(T.say(),0,'lesson');spawnTeach(e,k,true)}
+// a teaching attack was answered (ok) or would have hit you (not ok): it never costs life
+function teachDone(a,ok){
+  const e=enemy;if(!e)return;
+  if(a.teach==='lesson'&&e.lessonK){
+    if(ok){seen['show_'+e.lessonK]=1;store();e.lessonK=null;clearCoach('lesson')}
+    else{e.lessonMiss=(e.lessonMiss||0)+1;
+      if(e.lessonMiss>=3){seen['show_'+e.lessonK]=1;store();e.lessonK=null;e.lessonMiss=0;coach('',0)} // three misses: move on rather than loop (it can still hurt from now on)
+      else coach((e.lessonMiss===2?'Watch the ghost. ':'Again. ')+TEACH[e.lessonK].say(),0,'lesson')}
+  }else if(a.teach==='drill'&&drill&&!drill.done){
+    if(ok){drill.ok++;word(drill.ok+' / '+drill.need,S.x+S.w*.5,S.y+S.h*.3,U*.07,{serif:true,life:.9});if(drill.ok>=drill.need)drillDone()}
+    else word('again',S.x+S.w*.5,S.y+S.h*.3,U*.06,{serif:true,life:.8});
+  }
+}
+function teachMiss(a,x,y){splat(x,y,14,U*.8,true);sfx.dry();shake=Math.max(shake,.3);teachDone(a,false)}
+function startDrill(){const k=lossRun.k||'line';track('drill-'+DEFS[duel].num+'-'+k);toCard(duel,true);drill={k,need:6,ok:0,done:false};enemy.next=1.4;coach(TEACH[k].fix,6,'drill')}
+function drillDone(){drill.done=true;const e=enemy;e.attacks.length=0;e.state='idle';e.next=99;
+  word('DRILLED',S.x+S.w*.5,S.y+S.h*.5,U*.12,{red:true,life:1.4,rot:-.04});sfx.toll();
+  setTimeout(()=>{if(drill&&drill.done&&state==='fight')toCard(duel)},1500)} // back to its card, ready for the real fight
+
 /* ---------- enemy logic ---------- */
 function pickMove(m){let r=Math.random(),k;for(k in m){r-=m[k];if(r<=0)return k}return k}
+const LINE_MIN=.85,FAST_MIN=.45;
+// Where a ring hits you: the bottom middle of the page. A ring grows from the opponent and lands the moment its
+// edge reaches this point (v2.0 grew it far past the screen and hit you half a second after it had left).
+const youAt=()=>({x:S.x+S.w*.5,y:S.y+S.h*.84});
+const ringReach=(x,y)=>{const p=youAt();return Math.max(U*.2,Math.hypot(p.x-x,p.y-y))};
 function spawn(e,kind,delay,mul){
   const feint=kind==='feint';if(feint)kind='line';
   let fast=false;if(kind==='fast'){kind='line';fast=true}
-  const dur=e.def.tele*(mul||1)*phaseMul*(kind==='heavy'?1.3:kind==='ring'?1.2:fast?.42:1);
-  if(kind==='ring'){e.attacks.push({kind,ax:e.x,ay:e.y,R:Math.hypot(S.w,S.h)*.62,t:-delay,dur});once('ring','A red ring cannot be cut. Guard before it reaches you: '+guardHow()+'.');return}
+  let dur=e.def.tele*(mul||1)*phaseMul*(kind==='heavy'?1.3:kind==='ring'?1.2:fast?.42:1);
+  // No cuttable line lives under LINE_MIN, wherever it comes from: the opponent's move list, its answer after a guard,
+  // a TURNED cut, the real line after a feint, or the one after a BAIT (v2.0 had counter-lines down to 0.35 s, below
+  // what a person can see, aim and cut). Fast lines are guard-only and get FAST_MIN, enough to see them and guard.
+  if(kind!=='ring')dur=Math.max(dur,fast?FAST_MIN:LINE_MIN);
+  if(fast&&!tut)once('fast','A broken red line is too fast to cut. Guard it: '+guardHow()+'.',5);
+  if(kind==='ring'){e.attacks.push({kind,ax:e.x,ay:e.y,R:ringReach(e.x,e.y),t:-delay,dur});once('ring','A red ring cannot be cut. Guard before it reaches you: '+guardHow()+'.');return}
   let ox=e.x,oy=e.y,edge=false,stain=false;
   if(isDaily&&daily.twist.k==='edges'&&kind==='line'&&!fast&&!feint)kind='edge';
   if(kind==='stain'){kind='line';stain=true;ox=S.x+S.w*rand(.12,.88);oy=S.y+S.h*rand(.1,.5);once('stain','Old ink rises. Watch the stains.',4)} // after the page turns, old stains rise as red lines
@@ -875,11 +978,13 @@ function spawn(e,kind,delay,mul){
   e.attacks.push({kind,ax:ox,ay:oy,bx:far.x,by:far.y,ang,t:-delay,dur,feint,edge,fast,stain});
 }
 function tipOf(a,extra){const p=clamp(a.t/(a.dur*.6)+(extra||0),0,1),k=1-(1-p)*(1-p);return {x:lerp(a.ax,a.bx,k),y:lerp(a.ay,a.by,k),p}}
-function stagger(e,t){e.state='stagger';e.stagT=t;e.attacks.length=0;e.guardT=0}
+function stagger(e,t){e.state='stagger';e.stagT=t;e.stagMax=t;e.attacks.length=0;e.guardT=0;
+  if(state==='fight'&&!(tut&&tut.beat<4))once('opencue',"The red seam means it's open. Cut through it before the seam closes.",4)}
 function updateEnemy(e,dt){
   const d=e.def;
   e.flash=Math.max(0,e.flash-dt);
   if(e.state==='dead'){e.dieT+=dt;e.alpha=Math.max(0,1-e.dieT/.9);return}
+  if(e.state==='done'){e.attacks.length=0;e.lean=lerp(e.lean,0,1-Math.pow(.001,dt));e.blade=lerp(e.blade,0,1-Math.pow(.004,dt));return} // you were erased: it stands down for good
   if(e.state==='sign'){e.lean=lerp(e.lean,0,1-Math.pow(.001,dt));e.blade=lerp(e.blade,0,1-Math.pow(.004,dt));return}
   e.roamT-=dt;
   if(e.roamT<=0&&e.state==='idle'){const h=home(),q=fitPos(e,h.x+rand(-1,1)*U*d.roam*1.6,h.y+rand(-1,1)*U*d.roam*.5);e.tx=q.x;e.ty=q.y;e.roamT=rand(.8,2)}
@@ -890,14 +995,19 @@ function updateEnemy(e,dt){
     if(charging()&&duel>0)e.next-=dt; // standing still to pool ink: from II on, opponents answer twice as fast
     if(e.next<=0){
       let mv=tut&&tut.beat<4?(tut.beat===2?'slow':'fast2'):pickMove(d['m'+(e.phase+1)]);
-      if(mv==='guard'){e.state='guard';e.guardT=rand(2.2,3.2)*(e.phase===2?.7:1);sfx.toll()}
+      const nk=tut&&tut.beat<4||drill?null:newKind(mv);
+      if(drill){if(!drill.done)spawnTeach(e,drill.k,false);else e.next=99}
+      else if(e.lessonK)spawnTeach(e,e.lessonK,true); // not answered yet: it comes again
+      else if(e.openLesson){const k=e.openLesson;e.openLesson=null;startLesson(e,k)} // an opponent opens with the new thing it teaches
+      else if(nk)startLesson(e,nk);
+      else if(mv==='guard'){e.state='guard';e.guardT=rand(2.2,3.2)*(e.phase===2?.7:1);sfx.fleece()}
       else if(mv==='slow'){e.tx=e.x;e.ty=e.y;spawn(e,'line',0,1.5);e.state='attack';sfx.warn()}
       else{e.tx=e.x;e.ty=e.y;for(const p of PH[mv])spawn(e,p[0],p[1],1);e.state='attack';if(PH[mv][0][0]==='ring')sfx.toll();else sfx.warn()}
     }
   }else if(e.state==='attack'){
     for(let i=e.attacks.length-1;i>=0;i--){
       const a=e.attacks[i];a.t+=dt;
-      if(a.feint&&a.t>=a.dur*.5){e.attacks.splice(i,1);spawn(e,'line',0,.62);e.attacks[e.attacks.length-1].fromFeint=true;once('feint','If a red line fades, the real one is already coming.',5);continue}
+      if(a.feint&&a.t>=a.dur*.5){e.attacks.splice(i,1);spawn(e,'line',0,a.teach==='lesson'?1.4:.62);Object.assign(e.attacks[e.attacks.length-1],{fromFeint:true,teach:a.teach});once('feint','If a red line fades, the real one is already coming.',5);continue}
       if(a.t>=a.dur){e.attacks.splice(i,1);strike(e,a);if(state!=='fight')break} // the hit may have ended the fight and cleared the list
     }
     if(e.attacks.length){const a=e.attacks[0];lean=a.kind==='ring'?0:Math.cos(a.ang)*.2*clamp(a.t/a.dur,0,1)}
@@ -907,19 +1017,19 @@ function updateEnemy(e,dt){
   else if(e.state==='stagger'){
     lean=Math.sin(e.stagT*9)*.12+.26;e.stagT-=dt;
     if(e.stagT<=0){if(tut&&tut.beat===2&&tut.ok===1){tut.ok=0;coach('Cut the red line before it lands.',0,'t2')} // missed the punish: try again
-      if(d.guardP&&Math.random()<d.guardP&&!tut){e.state='guard';e.guardT=rand(2,3)*(e.phase===2?.7:1);sfx.toll()}else{e.state='idle';e.next=tut&&tut.beat<4?1.2:.5}}
+      if(d.guardP&&Math.random()<d.guardP&&!tut&&!drill&&(d.shape!=='ram'||e.phase===2||isDaily)){e.state='guard';e.guardT=rand(2,3)*(e.phase===2?.7:1);sfx.fleece()}else{e.state='idle';e.next=tut&&tut.beat<4?1.2:.5}}
   }
   e.lean=lerp(e.lean,lean,1-Math.pow(.001,dt));
   e.blade=lerp(e.blade,e.state==='attack'?1:0,1-Math.pow(.004,dt));
   // phases: 66% and 33%. Not during the tutorial beats.
-  if(!(tut&&tut.beat<4)){const ph=e.hp<=d.hp*.34?2:e.hp<=d.hp*.67?1:0;if(ph>e.phase)phaseChange(e,ph)}
+  if(!(tut&&tut.beat<4)&&!drill){const ph=e.hp<=d.hp*.34?2:e.hp<=d.hp*.67?1:0;if(ph>e.phase)phaseChange(e,ph)}
   if(e.state==='guard'&&e.def.shape==='ram'&&!seen.break)coach('Its ring stops plain cuts. Hold still until the ink pools, then cut.',0,'break');
 }
 function phaseChange(e,ph){
   e.phase=ph;phaseMul=PHASE_MUL[ph];e.flash=.35;shake=Math.max(shake,.6);hitstop=Math.max(hitstop,.22);
   if(e.state==='idle')e.next=Math.max(e.next,1.1); // a beat of silence before the new behaviour
   for(let i=0;i<2;i++)splat(e.x,e.y,24,U*1.8,i===0);
-  if(AC)duck(.02,.7);sfx.toll();musicLayer(ph); // the music changes layer on the next bar line
+  if(AC)duck(.02,.7);sfx.phase();musicLayer(ph); // the music changes layer on the next bar line; only an attack ring tolls
   if(e.def.flip&&ph===1){label('drink','ink','It drinks your ink. Land openings to steal it back.')}
   if(e.def.flip&&ph===2&&!e.turned){ // the page turns
     e.turned=true;flip=true;applyTheme();shake=1;hitstop=.3;player.ink=Math.max(player.ink,60); // never start the last phase empty
@@ -930,6 +1040,7 @@ function phaseChange(e,ph){
   }
 }
 const charging=()=>ptr.down&&!ptr.moved&&ptr.charge>0;
+function hitBy(k){if(state!=='fight'||tut&&tut.beat<4)return;stats.hitBy[k]=(stats.hitBy[k]||0)+1;if(charging())stats.hitCharge++} // what hit you, for the loss screen
 function hurtPlayer(e,dmg,x,y,ang){
   if(state!=='fight'||player.hp<=0)return; // already down: no more hits, splats or lose stingers piling up
   splat(x,y,34,U*1.5,true,ang,1.4);splat(x,y,14,U*1,false);hurt=1;shake=1;hitstop=.07;sfx.hurt();
@@ -937,22 +1048,29 @@ function hurtPlayer(e,dmg,x,y,ang){
   player.hp=Math.max(0,player.hp-dmg);stats.hits++;stats.chain=0;
   label('you','you','Your life. Lose it and the page is lost.');
   e.strikes=(e.strikes||0)+1;if(e.strikes===3&&!seen.remind_guard&&!seen.pguard)once('remind_guard','Too fast to cut? Guard: '+guardHow()+'.',5);
-  if(player.hp<=0){setState('lost');e.attacks.length=0;e.state='recover';e.recT=99;slow=1.1;M.mode='over';sfx.lose();setTimeout(()=>{if(state==='lost')endFight(false)},1500)}
+  if(player.hp<=0){setState('lost');e.attacks.length=0;e.state='done';slow=1.1;M.mode='over';sfx.lose();setTimeout(()=>{if(state==='lost')endFight(false)},1500)}
 }
 function strike(e,a){
+  if(state!=='fight')return; // nothing lands once the fight is over
+  if(player.guardT<=0&&shieldUp())pressGuard(true); // the button or finger is still down: the guard started when it went down
   const g=player.guardT>0,r=player.ring;
   if(a.kind==='ring'){
-    const x=r?r.x:S.x+S.w*.5,y=r?r.y:S.y+S.h*.8;
-    if(g){splat(x,y,18,U*.9,false);guardWord(e,x,y);sfx.guard();shake=Math.max(shake,.3)}
-    else hurtPlayer(e,e.def.dmg,S.x+S.w*.5,S.y+S.h*.82,-PI/2);
+    const y0=youAt(),x=r?r.x:y0.x,y=r?r.y:y0.y;
+    if(g){splat(x,y,18,U*.9,false);guardWord(e,x,y);sfx.guard();shake=Math.max(shake,.3);if(isDaily&&daily.twist.k==='brittle')player.guardT=0;if(a.teach)teachDone(a,true)}
+    else if(a.teach)teachMiss(a,y0.x,y0.y);
+    else{dbg('hit','ring, not guarded');hitBy('ring');splat(y0.x,y0.y,24,U*1.4,true);hurtPlayer(e,e.def.dmg,y0.x,y0.y,-PI/2)} // splash where it reached you
     return;
   }
   const pts=linePts(a.ax,a.ay,a.bx,a.by,14,U*.006,a.ang),heavy=a.kind==='heavy';
   if(g&&!heavy){
     const hx=r?r.x:lerp(a.ax,a.bx,.6),hy=r?r.y:lerp(a.ay,a.by,.6);
     brush(sctx,pts,f=>U*.006*Math.sin(f*PI)+.5,P.ink,.35,3,a.ang);
-    splat(hx,hy,16,U*.9,false);guardWord(e,hx,hy);sfx.guard();shake=Math.max(shake,.3);if(tut&&tut.beat===3)tut.ok++;if(isDaily&&daily.twist.k==='brittle')player.guardT=0;return;
+    splat(hx,hy,16,U*.9,false);guardWord(e,hx,hy);sfx.guard();shake=Math.max(shake,.3);if(tut&&tut.beat===3)tut.ok++;if(isDaily&&daily.twist.k==='brittle')player.guardT=0;if(a.teach)teachDone(a,true);return;
   }
+  dbg('hit',(heavy?'heavy line':a.fast?'fast line':a.fromFeint?'line after a feint':a.edge?'edge line':a.stain?'stain line':'line')+(g&&heavy?', guard shattered':''));
+  const hk=heavy?'heavy':a.fast?'fast':a.fromFeint?'feint':a.edge?'edge':a.stain?'stain':'line';
+  if(a.teach){if(g&&heavy){player.guardT=0;word('SHATTERED',r?r.x:S.x+S.w*.5,(r?r.y:S.y+S.h*.7)-U*.08,U*.09,{red:true});sfx.clang()}teachMiss(a,lerp(a.ax,a.bx,.62),lerp(a.ay,a.by,.62));return}
+  hitBy(hk);
   if(g&&heavy){player.guardT=0;word('SHATTERED',r?r.x:S.x+S.w*.5,(r?r.y:S.y+S.h*.7)-U*.08,U*.09,{red:true});sfx.clang()}
   brush(sctx,pts,f=>U*(heavy?.032:.02)*Math.pow(Math.sin(f*PI),.6)+1,P.ink,.82,7,a.ang);
   brush(sctx,pts,f=>U*.004*Math.sin(f*PI)+.5,P.red,.95,0,1);
@@ -960,9 +1078,12 @@ function strike(e,a){
 }
 // a guard raised in the last moment before impact is PERFECT: its ink comes back and the enemy staggers
 function guardWord(e,x,y){
-  const perfect=GUARD_T-player.guardT<=.25;
+  const lead=GUARD_T-player.guardT,perfect=lead<=.25;
+  dbg(perfect?'perfect guard':'guard','raised '+lead.toFixed(2)+' s before the hit',player.guardBy==='key'?'key':player.guardBy==='finger'?'touch':ptr.type);
+  stats.guards++;
   if(!perfect){word('GUARD',x,y-U*.08,U*.085);return}
-  word('PERFECT',x,y-U*.09,U*.12,{red:true});player.ink=Math.min(100,player.ink+GUARD_COST);hitstop=Math.max(hitstop,.08);
+  word('PERFECT',x,y-U*.09,U*.12,{red:true});hitstop=Math.max(hitstop,.08);
+  if(!player.perfectPaid){player.perfectPaid=true;player.ink=Math.min(100,player.ink+player.guardCost)} // once per guard, even if two hits land in the window
   once('pguard','Perfect guard: right before the hit. Your ink comes back and it staggers.',4);
   if(!e.attacks.length&&e.state!=='dead')stagger(e,.9);
 }
@@ -991,14 +1112,93 @@ function killEnemy(e){
 }
 
 /* ---------- player strokes ---------- */
-const TAP_MS=220,GUARD_T=1.25,GUARD_COST=18;
+// CHARGE_AT: a still press held this long (ms) stops being a guard and starts pooling ink for a Break.
+// SLASH_PXS: how fast a stroke must move to cut, in CSS px per second, the same on a phone, the itch embed and a
+// 4K screen (v2.0 tied it to the screen size, so fullscreen needed twice the hand speed).
+// PARRY_WIN: a parry's speed is judged on the brush's last ~80 ms of motion, not on the whole stroke.
+const GUARD_T=1.25,GUARD_COST=18,CHARGE_AT=300,SLASH_PXS=380,PARRY_WIN=80;
 // Guard: click or tap anywhere, Space on a keyboard, or a second finger on touch. x,y = where it was tapped.
-function guard(x,y){
-  if(state!=='fight'||charging())return; // no guarding while you pool ink for a Break
-  if(player.ink<GUARD_COST*.6){word('DRY',x!=null?x:S.x+S.w*.5,(y!=null?y:S.y+S.h*.8)-U*.05,U*.07,{red:true});sfx.dry();dryFlash=1;stats.dry++;
-    once('dry','Out of ink. Stop for a breath and it comes back.',5);return}
-  player.ink=Math.max(0,player.ink-GUARD_COST);player.inkWait=.35;
-  player.guardT=GUARD_T;player.ring={x:x!=null?x:S.x+S.w*.5,y:y!=null?y:S.y+S.h*.8,r:U*.075};sfx.ring();
+// by = 'press' (a still click or tap), 'key' or 'finger'. Returns whether a guard went up.
+function guard(x,y,by,quiet){
+  if(state!=='fight'||charging())return false; // no guarding while you pool ink for a Break
+  if(player.guardT>GUARD_T-.25)return 2; // a guard went up a moment ago (another finger, the key): no second charge
+  // back to back (a new guard within 2 s of the last), a guard costs more: 18, 26, 34, 42. Guard-only play runs dry;
+  // a perfect guard still gives its whole cost back
+  const run=fightT-player.lastGuard<2?Math.min(3,player.guardRun+1):0,cost=GUARD_COST+run*8;
+  if(player.ink<cost*.6){if(quiet)return false;word('DRY',x!=null?x:S.x+S.w*.5,(y!=null?y:S.y+S.h*.8)-U*.05,U*.07,{red:true});sfx.dry();dryFlash=1;stats.dry++;
+    once('dry','Out of ink. Stop for a breath and it comes back.',5);return false}
+  player.ink=Math.max(0,player.ink-cost);player.inkWait=.35;player.guardRun=run;player.lastGuard=fightT;player.guardCost=cost;
+  if(run>=2&&!tut)once('guardrun','Guarding again right away costs more ink. Parry to open it up.',5);
+  player.guardT=GUARD_T;player.guardBy=by||'key';player.perfectPaid=false;
+  player.ring={x:x!=null?x:S.x+S.w*.5,y:y!=null?y:S.y+S.h*.8,r:U*.075};sfx.ring();return true;
+}
+// A click or tap guards from the moment it goes down, not when it is let go (v2.0 waited for the release, so Space
+// was always faster). While a press is still down, hasn't cut anything and has barely moved, a hit that lands
+// counts as guarded; a quick release raises the guard too, with its clock started at the press.
+const TAP_SLIDE=30; // px a press may slide and still be a tap, on every screen (v2.0 scaled it with the screen: 22 px on a phone, 65 at 1080p)
+const shieldUp=()=>state==='fight'&&ptr.down&&!ptr.guarded&&!ptr.parried&&!ptr.baited&&(!ptr.moved||ptr.len<TAP_SLIDE)&&performance.now()-ptr.downT<CHARGE_AT;
+function pressGuard(quiet){
+  ptr.guarded=true;
+  const r=guard(ptr.dx,ptr.dy,'press',quiet);if(!r)return false;
+  if(r===true)player.guardT=Math.max(.05,GUARD_T-Math.max(0,fightT-ptr.downFT)); // a new guard, timed from the press
+  return true;
+}
+// px per second over the stroke's last ~80 ms
+// A gap between two moves (the brush held still: a pause, a Break hold) counts as one short step of at most GAP_MS,
+// so stillness before a flick never reads as slow drawing, and real slow drawing still reads slow.
+const GAP_MS=40;
+function recentSpeed(){
+  const p=ptr.pts;let len=0,T=0;
+  for(let i=p.length-1;i>0&&T<PARRY_WIN;i--){const q=p[i-1];len+=Math.hypot(p[i].x-q.x,p[i].y-q.y);T+=clamp(p[i].t-q.t,1,GAP_MS)}
+  return len/Math.max(16,T)*1000;
+}
+function strokeTime(){const p=ptr.pts;let T=0;for(let i=Math.max(1,ptr.seed||1);i<p.length;i++)T+=clamp(p[i].t-p[i-1].t,1,GAP_MS);return T} // ms of moving, from the last small move before the stroke took off
+// One press is one cut: a stroke parries only in its first 1.2 s of moving and its first ~1 screen of length, so a
+// held scribble can't parry the whole fight
+const oneCut=()=>performance.now()-ptr.moveT<=1200&&ptr.len<=1.1*Math.max(S.w,S.h);
+// The stroke pays its ink when it first cuts a red line; with too little ink it comes out dry right there.
+function payContact(){
+  if(ptr.paid)return true;
+  const p=ptr.pts;let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);
+  const cost=9+16*clamp(L/U,0,1);
+  if(player.ink<cost*.6){ptr.dry=true;const b=p[p.length-1];word('DRY',b.x,b.y-U*.05,U*.07,{red:true});sfx.dry();dryFlash=1;stats.dry++;
+    once('dry','Out of ink. Stop for a breath and it comes back.',5);return false}
+  player.ink=Math.max(0,player.ink-cost);player.inkWait=.35;ptr.paid=cost;return true;
+}
+// Cut on contact: every brush move is checked against the red lines, so a parry counts the moment the brush
+// crosses a line, not when the button or finger lifts (v2.0 judged on release, so a line could land between
+// crossing it and letting go). No length or straightness check: a short flick that crosses fast enough parries.
+function contact(p0,p1,n){
+  const e=enemy;if(state!=='fight'||!e||e.state==='dead'||e.state==='sign'||ptr.dry)return;
+  for(let j=e.attacks.length-1;j>=0;j--){
+    const at=e.attacks[j];if(!at||at.t<0||at.kind==='ring'||at.baitOf===ptr.downT)continue; // the stroke that took the bait can't also cut the line it let loose
+    const end=!at.feint&&at.t/at.dur>.6?{x:at.bx,y:at.by}:tipOf(at,.1),hit=segInt(p0,p1,{x:at.ax,y:at.ay},end); // the whole line you can see
+    if(!hit)continue;
+    const sp=recentSpeed(),left=Math.max(0,at.dur-at.t);
+    if(!oneCut()){if(!ptr.lateNote){ptr.lateNote=true;word('lift and cut again',hit.x,hit.y-U*.05,U*.042,{serif:true,life:.9})}continue}
+    if(at.fast){if(sp>=SLASH_PXS&&!ptr.fastNote){ptr.fastNote=true;word('guard it',hit.x,hit.y-U*.05,U*.045,{serif:true,life:.9});dbg('cut fast line','no effect')}continue} // broken lines can't be cut
+    if(sp<SLASH_PXS){if(!ptr.slowAt){ptr.slowAt=hit;dbg('too slow',left.toFixed(2)+' s left  '+Math.round(sp)+' px/s')}continue} // too slow to cut: it still lands
+    if(!payContact())return;
+    if(!ptr.cutSound){ptr.cutSound=true;sfx.slash()}
+    if(at.feint){ // cut too early: bait. The real line follows at once
+      e.attacks.splice(j,1);spawn(e,'line',0,.55);Object.assign(e.attacks[e.attacks.length-1],{fromFeint:true,baitOf:ptr.downT,teach:at.teach});ptr.baited=true;stats.chain=0;
+      word('BAIT',hit.x,hit.y-U*.07,U*.08,{red:true});sfx.clang();shake=Math.max(shake,.3);
+      once('bait','That line was bait. Wait for it to fade: the real one follows.',5);dbg('bait',Math.round(sp)+' px/s');continue}
+    const perfect=at.t/at.dur>.7;e.attacks.splice(j,1);ptr.parried++;stats.parry++;
+    if(perfect){ptr.perfect=true;stats.perfects++}if(at.fromFeint)stats.feintParries++;stats.chain++;stats.bestChain=Math.max(stats.bestChain,stats.chain);if(at.kind==='heavy')shake=1;
+    splat(hit.x,hit.y,22,U*1.3,true);
+    word(perfect?'PERFECT':ptr.parried>1?'PARRY ×'+ptr.parried:'PARRY',hit.x,hit.y-U*.09,U*(perfect?.13:.11),{red:true});
+    sfx.parry();hitstop=Math.max(hitstop,.09);shake=Math.max(shake,.45);
+    // a parry gives the stroke's ink back, so parrying never costs more than guarding (v2.0 refunded only PERFECT).
+    // PERFECT adds 10 on top; after the page turns a plain parry adds 4. Once per stroke.
+    if(!ptr.refunded){ptr.refunded=true;player.ink=Math.min(100,player.ink+ptr.paid)}
+    const bonus=perfect?10:e.turned?4:0;if(bonus>ptr.bonus){player.ink=Math.min(100,player.ink+bonus-ptr.bonus);ptr.bonus=bonus}
+    if(!e.attacks.length)stagger(e,e.def.stag+(ptr.perfect?.5:0));
+    if(at.teach)teachDone(at,true);
+    if(!(tut&&tut.beat<4)){if(perfect)once('pparry','Perfect: you cut it in its last moment. Ink back with extra, and it reels longer.',4);if(ptr.parried===2)once('sweep','One sweep through two lines parries both.',4)}
+    if(tut&&tut.beat===2&&e.state==='stagger'){tut.ok=1;coach("It's reeling: the red seam means open. Cut it now.",0,'t2');seen.opencue=1}
+    dbg(perfect?'perfect parry':'parry',left.toFixed(2)+' s left  '+Math.round(sp)+' px/s');
+  }
 }
 // Prompts follow the device: "Tap" on touch screens, "Click ... or Space" with a mouse.
 let touchUI=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
@@ -1006,69 +1206,55 @@ const guardHow=()=>touchUI?'tap anywhere':'click anywhere or press Space';
 function setTouchUI(on){if(touchUI===on)return;touchUI=on;const g=$('#guardHow');if(g)g.textContent=guardHow()}
 function finishStroke(){
   ptr.down=false;
-  const pts=ptr.pts,charge=ptr.charge;
-  if(!ptr.moved){ // a quick press and release without moving is a guard; a long still hold that never cuts does nothing
-    if(state==='fight'&&performance.now()-ptr.downT<TAP_MS)guard(ptr.dx,ptr.dy);
+  const pts=ptr.pts,charge=ptr.charge,fighting=state==='fight',held=performance.now()-ptr.downT;
+  if(!ptr.moved){ // a still press and release is a guard, timed from the press; a long still hold that never cuts does nothing
+    if(fighting&&tut&&tut.beat===1){coach('Not a tap: draw one fast line through it.',0,'t1');return}
+    if(fighting&&!ptr.guarded&&held<CHARGE_AT)pressGuard();
     return;
   }
-  if(pts.length<3)return;
-  const fighting=state==='fight';
+  if(pts.length<2)return;
   const rs=resample(pts,Math.max(6,U*.02));
-  let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
-  const a=pts[0],b=pts[pts.length-1],D=Math.hypot(b.x-a.x,b.y-a.y),T=Math.max(16,b.t-ptr.moveT),speed=L/T*1000/U;
-  let type='smear';
-  if(L<U*.06)type='tap';
-  else if(D/L>.8&&speed>1.2)type='slash';
+  const s0=Math.max(0,Math.min(pts.length-2,(ptr.seed||1)-1)); // length, shape and speed count from where the stroke took off, not the wobble before it
+  let L=0;for(let i=s0+1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+  const a=pts[s0],b=pts[pts.length-1],D=Math.hypot(b.x-a.x,b.y-a.y),T=Math.max(16,strokeTime()),speed=L/T*1000; // px per second of moving
+  const short=L<TAP_SLIDE,fast=speed>=SLASH_PXS,straight=short||D/L>.8,type=fast&&straight?'slash':'smear';
 
   if(!fighting){
     brush(sctx,pts,null,P.ink,.9,5,a.x);
     if(type==='slash'){sfx.slash();splat(b.x,b.y,8,U*.9,false,Math.atan2(b.y-a.y,b.x-a.x),.9)}
-    if(state==='card'&&type!=='tap')startFight();
+    if(state==='card'&&!short)startFight();
     return;
   }
-  if(type==='tap')return;
-  const charged=type==='slash'&&charge>=.5;
-  const cost=type==='slash'?9+16*clamp(L/U,0,1)+(charged?28:0):4; // a Break costs a lot: two in a row runs you dry
-  if(player.ink<cost*.6){ // not enough ink: the stroke comes out dry and does nothing
+  const e=enemy,cut=ptr.parried>0||ptr.baited; // red lines already cut on contact
+  if(ptr.dry){brush(sctx,pts,null,P.ink,.18,3,a.x);return} // ran out of ink on contact: DRY already shown
+  // a tap that slid a little (and touched nothing) is still a tap: it guards instead of doing nothing
+  if(short&&!cut&&tut&&tut.beat===1){coach('Longer: draw one fast line right through it.',0,'t1');return}
+  if(short&&!cut){if(!ptr.guarded&&held<CHARGE_AT+100&&!(e&&e.state==='sign'))pressGuard();return} // a short slide is a tap, never a cut or a Break
+  const charged=type==='slash'&&charge>=.5&&!cut;
+  const cost=(type==='slash'||cut?9+16*clamp(L/U,0,1):4)+(charged?28:0); // a Break costs a lot: two in a row runs you dry
+  if(!cut&&player.ink<cost*.6){ // not enough ink: the stroke comes out dry and does nothing
     brush(sctx,pts,null,P.ink,.18,3,a.x);word('DRY',b.x,b.y-U*.05,U*.07,{red:true});sfx.dry();dryFlash=1;stats.dry++;
     once('dry','Out of ink. Stop for a breath and it comes back.',5);return;
   }
-  player.ink=Math.max(0,player.ink-cost);player.inkWait=.35;
+  if(!ptr.parried)player.ink=Math.max(0,player.ink-Math.max(0,cost-ptr.paid));player.inkWait=.35; // a parrying stroke is free
 
-  if(type==='smear'){ // drawn too slowly to cut: the ink fizzles so you can see it did nothing
-    brush(sctx,pts,null,P.ink,.25,3,a.x);splat(b.x,b.y,6,U*.35,false);word('draw faster',b.x,b.y-U*.04,U*.042,{serif:true,life:.8});return}
+  if(type==='smear'&&!cut){ // too slow or too bent to cut: the ink fizzles and the word says which
+    const slow=!!ptr.slowAt||!fast,at=ptr.slowAt||b;
+    brush(sctx,pts,null,P.ink,.25,3,a.x);splat(b.x,b.y,6,U*.35,false);
+    word(slow?'draw faster':'draw straighter',at.x,at.y-U*.04,U*.042,{serif:true,life:.8});
+    dbg('smear',(slow?'too slow  ':'too bent  ')+Math.round(speed)+' px/s');if(tut&&tut.beat===1)coach(slow?'Faster: one quick line through it.':'Straighter: one quick, straight line through it.',0,'t1');return}
 
-  // slash
+  // a slash, or a stroke that cut red lines on its way
   const dir=Math.atan2(b.y-a.y,b.x-a.x),bw=U*(charged?.03:.013);
   brush(sctx,rs,f=>bw*Math.pow(Math.sin(f*PI),.55)+.6,P.ink,.95,charged?9:5,a.x+a.y);
   flashes.push({pts:rs,t:0,w:bw*.35});
-  sfx.slash();splat(b.x,b.y,charged?16:7,U*1.2,false,dir,.8);
-  const e=enemy;if(!e||e.state==='dead')return;
+  if(!ptr.cutSound)sfx.slash();splat(b.x,b.y,charged?16:7,U*1.2,false,dir,.8);
+  if(cut||!e||e.state==='dead')return; // a stroke that parries doesn't also cut the body
+  if(ptr.slowAt)word('draw faster',ptr.slowAt.x,ptr.slowAt.y-U*.04,U*.042,{serif:true,life:.8});
   if(e.state==='sign'){trySign(e,a,b);return}
-  // 1. cut red lines: parry. One stroke can cut several. Counts on the whole line you can see.
-  let parried=0,perfectAny=false,px0=0,py0=0,baited=false,bx0=0,by0=0;
-  for(let j=e.attacks.length-1;j>=0;j--){
-    const at=e.attacks[j];if(at.t<0||at.kind==='ring')continue;
-    if(at.feint){const tp=tipOf(at,.1);let hit=null;for(let i=1;i<rs.length&&!hit;i++)hit=segInt(rs[i-1],rs[i],{x:at.ax,y:at.ay},tp);
-      if(hit){e.attacks.splice(j,1);spawn(e,'line',0,.55);e.attacks[e.attacks.length-1].fromFeint=true;baited=true;bx0=hit.x;by0=hit.y}continue}
-    const tens=clamp((at.t/at.dur-.6)/.4,0,1),end=tens>0&&!at.feint?{x:at.bx,y:at.by}:tipOf(at,.1),o={x:at.ax,y:at.ay};
-    for(let i=1;i<rs.length;i++){const p=segInt(rs[i-1],rs[i],o,end);
-      if(p){const perfect=at.t/at.dur>.7;e.attacks.splice(j,1);parried++;stats.parry++;if(perfect){perfectAny=true;stats.perfects++}if(at.fromFeint)stats.feintParries++;stats.chain++;stats.bestChain=Math.max(stats.bestChain,stats.chain);if(at.kind==='heavy')shake=1;
-        splat(p.x,p.y,22,U*1.3,true);if(!parried||parried===1){px0=p.x;py0=p.y}break}}
-  }
-  if(baited&&!parried){word('BAIT',bx0,by0-U*.07,U*.08,{red:true});sfx.clang();shake=Math.max(shake,.3);stats.chain=0;
-    once('bait','That line was bait. Wait for it to fade: the real one follows.',5);return}
-  if(parried){
-    word(perfectAny?'PERFECT':parried>1?'PARRY ×'+parried:'PARRY',px0,py0-U*.09,U*(perfectAny?.13:.11),{red:true});
-    sfx.parry();hitstop=.09;shake=Math.max(shake,.45);
-    if(perfectAny)player.ink=Math.min(100,player.ink+22);else if(e.turned)player.ink=Math.min(100,player.ink+16);
-    if(!e.attacks.length)stagger(e,e.def.stag+(perfectAny?.5:0));
-    if(tut&&tut.beat===2&&e.state==='stagger'){tut.ok=1;coach("It's reeling. Cut it now.",0,'t2')}
-    return;
-  }
-  // 2. cut the body
+  // the body
   const h=hitEllipse(rs,e);
-  if(!h)return;
+  if(!h){if(tut&&tut.beat===1)coach('Through it: draw right across its body.',0,'t1');return}
   if(e.state==='guard'&&!charged){
     word('CLANG',h.x,h.y-U*.08,U*.085);sfx.clang();splat(h.x,h.y,8,U*.8,false);shake=Math.max(shake,.25);
     e.guardT=Math.min(e.guardT,.35);
@@ -1083,21 +1269,23 @@ function finishStroke(){
   // Openings rule (from II on): a plain cut on an enemy that isn't reeling only chips it.
   // Break = full damage only into an opening or through a guard ring; on a free-standing enemy it's a strong cut.
   const base=(5+6*clamp(L/(U*.5),0,1))*(L<U*.12?.5:1); // short flicks hit softer
-  const wasGuard=e.state==='guard',stag=e.state==='stagger',openRule=duel>0;
+  const wasGuard=e.state==='guard',stag=e.state==='stagger',openRule=duel>0&&(isDaily||e.def.shape!=='ram'||e.phase>=1); // the Bellwether's first phase only teaches rings: plain cuts still bite
   let dmg,kind;
   if(stag){dmg=base*2*(charged?1.6+charge:1);kind=charged?'deep':'open'}
   else if(wasGuard){dmg=base*(1.6+charge);kind='break'}
   else if(charged){dmg=base*(openRule?1.3:1.6+charge);kind='strong'}
   else{dmg=base*(openRule?.25:1);kind=openRule?'chip':'plain'}
   if(tut&&tut.beat<4)dmg=Math.min(dmg,Math.max(0,e.hp-e.def.hp*.5)); // practice: Reed can't fall yet
+  if(drill)dmg=Math.min(dmg,Math.max(0,e.hp-1)); // the Drill is practice: it can't fall
   e.hp=Math.max(0,e.hp-dmg);e.flash=.09;stats.cuts++;
   if(e.def.flip&&e.phase>=1&&stag)player.ink=Math.min(100,player.ink+8); // steal ink back from the Unsigned
   splat(h.x,h.y,kind==='chip'?8:charged?40:20,U*(charged?2:kind==='chip'?.8:1.4),false,dir,1.5);
   if(kind==='break'){stats.breaks++;stagger(e,1.7);word('BREAK',h.x,h.y-U*.1,U*.15);sfx.deep();hitstop=.14;shake=1;if(e.def.shape==='ram'&&!seen.break){seen.break=1;store();clearCoach('break')}}
   else if(kind==='deep'||kind==='open'){word(kind==='deep'?'DEEP CUT':'CUT',h.x,h.y-U*.09,U*(kind==='deep'?.13:.1));sfx.deep();hitstop=.1;shake=Math.max(shake,.7)}
-  else if(kind==='chip'){word('chip',h.x,h.y-U*.06,U*.05,{serif:true,life:.7});sfx.dry();shake=Math.max(shake,.15);
+  else if(kind==='chip'){word('chip',h.x,h.y-U*.06,U*.05,{serif:true,life:.7});sfx.skid();splat(h.x,h.y,6,U*.7,false,dir+PI*.75,.5);shake=Math.max(shake,.15); // the cut skids off
     once('open',e.def.shape==='ram'?'Its fleece turns plain cuts. Parry first, then cut while it reels.':'Plain cuts only chip it now. Parry first, then cut while it reels.',6)}
   else{word('CUT',h.x,h.y-U*.08,U*.085);sfx.hit();hitstop=.05;shake=Math.max(shake,.4)}
+  dbg('cut',kind+'  '+Math.round(speed)+' px/s');
   if(!seen.lbl_enemy)label('enemy','enemy','Its life. Cut it to zero.');
   if(tut&&tut.beat===1){tutBeat(2)}
   else if(tut&&tut.beat===2&&stag&&tut.ok===1){tutBeat(3)}
@@ -1106,24 +1294,57 @@ function finishStroke(){
 function ptDown(ev){
   if(state==='paused')return;
   setTouchUI(ev.pointerType==='touch'||ev.pointerType==='pen');
-  if(ptr.down&&ev.pointerId!==ptr.id&&ev.pointerType==='touch'){guard(ev.clientX,ev.clientY);ev.preventDefault();return} // second finger guards, first keeps drawing
+  if(ptr.down&&ev.pointerId!==ptr.id&&ev.pointerType==='touch'){guard(ev.clientX,ev.clientY,'finger');ev.preventDefault();return} // second finger guards, first keeps drawing
   if(ptr.down)finishStroke(); // a release was missed: close the old stroke instead of locking input
   audio();ptr.down=true;ptr.id=ev.pointerId;try{cv.setPointerCapture(ev.pointerId)}catch(_){}
-  const n=performance.now();ptr.downT=n;ptr.dx=ptr.x=ev.clientX;ptr.dy=ptr.y=ev.clientY;ptr.moved=false;ptr.charge=0;ptr.pts=[];
+  if(!document.hasFocus())try{window.focus()}catch(_){} // the canvas blocks the browser's own click-to-focus, so take keyboard focus here: Space works in an embed after any click on the game
+  const n=evT(ev);ptr.downT=n;ptr.downFT=fightT;ptr.preT=0;ptr.pre=[{x:ev.clientX,y:ev.clientY,t:n}];ptr.lateNote=false;ptr.dx=ptr.x=ev.clientX;ptr.dy=ptr.y=ev.clientY;ptr.moved=false;ptr.charge=0;ptr.pts=[];ptr.len=0;
+  ptr.type=ev.pointerType||'mouse';if(state==='fight')track('input-'+ptr.type,true);ptr.guarded=false;ptr.parried=0;ptr.perfect=false;ptr.baited=false;ptr.paid=0;ptr.dry=false;ptr.refunded=false;ptr.bonus=0;ptr.fastNote=false;ptr.slowAt=null;ptr.cutSound=false;
   ev.preventDefault();
 }
+// The browser's own time for each sample, not the time the handler ran: on touch screens handlers run late and in
+// bunches, which made steady strokes read slower than they were
+const evT=ev=>{const now=performance.now(),t=ev.timeStamp;return t>0&&t<=now+5&&now-t<1000?t:now};
 function ptMove(ev){
   if(!ptr.down||ev.pointerId!==ptr.id)return;
-  const x=ev.clientX,y=ev.clientY,n=performance.now();ptr.x=x;ptr.y=y;
+  const list=ev.getCoalescedEvents?ev.getCoalescedEvents():null; // every sample since the last frame, each with its own time
+  if(list&&list.length>1){for(const c of list)moveTo(c.clientX,c.clientY,evT(c))}else moveTo(ev.clientX,ev.clientY,evT(ev));
+}
+function moveTo(x,y,n){
+  if(!ptr.down)return;
+  ptr.x=x;ptr.y=y;
   if(!ptr.moved){
-    if(Math.hypot(x-ptr.dx,y-ptr.dy)<Math.max(12,U*.025))return; // at least 12 px, so finger jitter stays a tap
-    ptr.moved=true;ptr.moveT=n;ptr.pts=[{x:ptr.dx,y:ptr.dy,t:n,w:U*.012*(1+ptr.charge)}];
+    if(Math.hypot(x-ptr.dx,y-ptr.dy)<(ptr.type==='touch'?12:8)){ptr.preT=n;ptr.pre.push({x,y,t:n});if(ptr.pre.length>40)ptr.pre.shift();return} // a little wobble stays a tap: 12 px for a finger, 8 for a mouse or pen
+    ptr.moved=true;ptr.moveT=n;
+    // the stroke starts with the small moves made before it passed the threshold, at their real times (stillness
+    // between them is handled in recentSpeed/strokeTime)
+    const w0=U*.012*(1+ptr.charge);ptr.pts=[];ptr.len=0;
+    for(const q of ptr.pre){const l=ptr.pts[ptr.pts.length-1];if(l)ptr.len+=Math.hypot(q.x-l.x,q.y-l.y);ptr.pts.push({x:q.x,y:q.y,t:q.t,w:w0})}
+    ptr.seed=ptr.pts.length; // the stroke's timing starts at the last small move: a finger wobbling through a Break hold isn't slow drawing
   }
   const l=ptr.pts[ptr.pts.length-1],d=Math.hypot(x-l.x,y-l.y);if(d<3)return;
   const sp=d/Math.max(1,n-l.t),mx=U*.016*(1+ptr.charge),w=lerp(l.w,clamp(mx-sp*U*.004,U*.0035,mx),.35);
-  if(ptr.pts.length<700)ptr.pts.push({x,y,t:n,w});
+  if(ptr.pts.length<700){const q={x,y,t:n,w};ptr.pts.push(q);ptr.len+=d;contact(l,q,n)}
 }
 function ptUp(ev){if(!ptr.down||ev.pointerId!==ptr.id)return;try{cv.releasePointerCapture(ev.pointerId)}catch(_){}finishStroke()}
+
+/* ---------- test readout (press D, or tap the title credit five times) ----------
+   For each cut: the time left on the line and the brush speed; for each guard: how long before the hit it went up;
+   what hit you; and per input device (mouse, touch, pen, key) a running count. */
+let dbgOn=false;const dbgLog=[],dbgSum={};
+function dbg(k,txt,dev){dev=dev||ptr.type;const c=dbgSum[dev]||(dbgSum[dev]={});c[k]=(c[k]||0)+1;
+  if(dbgOn){dbgLog.push(k.toUpperCase()+(txt?'  '+txt:'')+'  ·  '+dev);if(dbgLog.length>8)dbgLog.shift()}}
+function toggleDbg(){dbgOn=!dbgOn;hint(dbgOn?'Test readout on (D)':'Test readout off',2)}
+function drawDebug(){
+  if(!dbgOn||state==='title'||state==='end')return;
+  const fs=Math.max(12,Math.min(15,U*.022)),lh=fs*1.35,lines=['TEST READOUT  ·  cut needs '+SLASH_PXS+' px/s  ·  short side '+Math.round(U)+' px  ·  last input '+ptr.type].concat(dbgLog);
+  for(const dev in dbgSum)lines.push(dev+': '+Object.keys(dbgSum[dev]).map(k=>k+' '+dbgSum[dev][k]).join(' · '));
+  ctx.save();ctx.font=fs+'px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign='left';ctx.textBaseline='top';
+  const portrait=H>W*1.05,w=Math.min(W-24,Math.max(...lines.map(t=>ctx.measureText(t).width))+20),h=lines.length*lh+12;
+  const x=portrait?(W-w)/2:W-SAFE.r-16-w,y=portrait?H-SAFE.b-16-h:SAFE.t+64; // portrait: along the bottom; landscape: top right, under the buttons
+  ctx.globalAlpha=.9;ctx.fillStyle=P.paper;ctx.fillRect(x,y,w,h);ctx.globalAlpha=1;ctx.strokeStyle=P.ink;ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
+  ctx.fillStyle=P.ink;lines.forEach((t,i)=>ctx.fillText(t,x+10,y+6+i*lh,w-20));ctx.restore();
+}
 
 /* ---------- render ---------- */
 function blade(c,e,t,hx,hy,col,a){
@@ -1217,10 +1438,18 @@ function drawEnemy(c,e,t){
   if(d.flip&&e.phase===2&&e.state!=='sign')c.scale(1.1,1.1); // it swells after the page turns
   if(e.phase>0){c.save();c.scale(1.05,1.04);BODY[d.shape](c,e,t,P.red,a*(e.phase===1?.12:.22));c.restore()} // red seeps in, phase by phase
   BODY[d.shape](c,e,t,col,a);c.restore();
-  if(e.state==='guard'){ // its ring
-    const r=s*Math.max(.2,d.tall*.6),pts=[],rot=t*.8;
-    for(let i=0;i<=40;i++){const an=rot+i/40*TAU*.9;pts.push({x:e.x+Math.cos(an)*r,y:e.y+Math.sin(an)*r*1.06})}
-    brush(c,pts,f=>s*.012*Math.pow(Math.sin(f*PI),.4)*(1-f*.5)+1,P.ink,.9*clamp(e.guardT*3,0,1),6,7);
+  if(e.state==='stagger'&&e.stagMax){ // open: one cue for every opponent. A red seam glows down its middle and shrinks as the window closes
+    const k=clamp(e.stagT/e.stagMax,0,1),h=s*d.tall*.42*k*(e.sc||1),x0=e.x+jx,pl=.75+.25*Math.sin(t*14);
+    c.strokeStyle=P.red;c.lineCap='round';c.globalAlpha=a*.25*pl;c.lineWidth=s*.032;c.beginPath();c.moveTo(x0,e.y-h);c.lineTo(x0,e.y+h);c.stroke();
+    c.globalAlpha=a;c.lineWidth=Math.max(2,s*.006);c.beginPath();c.moveTo(x0,e.y-h);c.lineTo(x0,e.y+h);c.stroke();c.globalAlpha=1}
+  if(e.state==='guard'){ // its guard: a ring of bristling fleece, always ink, never red, so it can't be mistaken for an attack ring
+    const r=s*Math.max(.2,d.tall*.6),al=.9*clamp(e.guardT*3,0,1),n=lowQ?36:60;
+    c.globalAlpha=al*.3;c.strokeStyle=P.ink;c.lineWidth=s*.014;c.beginPath();c.ellipse(e.x,e.y,r*.96,r*1.02,0,0,TAU);c.stroke();
+    c.globalAlpha=al;c.lineCap='round';
+    for(let i=0;i<n;i++){const an=i/n*TAU+t*.35,r0=r*(.9+.05*hash(i)),r1=r*(1.05+.11*hash(i+9)+.03*Math.sin(t*8+i*1.9)),bend=.06*Math.sin(t*5+i);
+      c.lineWidth=Math.max(1.5,s*(.003+.004*hash(i+3)));c.beginPath();c.moveTo(e.x+Math.cos(an)*r0,e.y+Math.sin(an)*r0*1.06);
+      c.quadraticCurveTo(e.x+Math.cos(an+bend)*(r0+r1)/2,e.y+Math.sin(an+bend)*(r0+r1)/2*1.06,e.x+Math.cos(an+bend*1.6)*r1,e.y+Math.sin(an+bend*1.6)*r1*1.06);c.stroke()}
+    c.globalAlpha=1;
   }
 }
 function drawAttacks(c,e,t){
@@ -1232,19 +1461,27 @@ function drawAttacks(c,e,t){
       c.beginPath();c.moveTo(a.ax+ix*U*.012,a.ay+iy*U*.012);c.lineTo(a.ax+ix*U*.04-iy*U*.02,a.ay+iy*U*.04-ix*U*.02);
       c.moveTo(a.ax+ix*U*.012,a.ay+iy*U*.012);c.lineTo(a.ax+ix*U*.04+iy*U*.02,a.ay+iy*U*.04+ix*U*.02);c.stroke();c.globalAlpha=1}
     if(a.stain&&a.t>-.5&&a.t<a.dur*.45){const k=.55+.45*Math.sin(t*20);c.globalAlpha=k*.8;c.fillStyle=P.red;c.beginPath();c.arc(a.ax,a.ay,U*(.018+.01*k),0,TAU);c.fill();c.globalAlpha=1}
-    if(a.t<0)continue;
-    const tens=clamp((a.t/a.dur-.6)/.4,0,1);
     c.strokeStyle=P.red;c.fillStyle=P.red;c.lineCap='round';
-    if(a.kind==='ring'){ // a toll: grows until it reaches you
-      const p=Math.pow(clamp(a.t/a.dur,0,1),1.7),r=lerp(U*.1,a.R,p);
-      c.globalAlpha=.9;c.lineWidth=2+p*U*.012;c.beginPath();c.arc(a.ax,a.ay,r,0,TAU);c.stroke();
-      c.globalAlpha=.35;c.lineWidth=1.5;c.beginPath();c.arc(a.ax,a.ay,r*.86,0,TAU);c.stroke();c.globalAlpha=1;continue;
+    if(a.kind==='ring'){ // a toll: grows from the opponent and lands when its edge reaches you
+      if(a.t<0){c.globalAlpha=.2;c.lineWidth=Math.max(1.5,U*.003);c.beginPath();c.arc(a.ax,a.ay,U*.1,0,TAU);c.stroke();c.globalAlpha=1;continue} // a ring still to come in a volley
+      const p=Math.pow(clamp(a.t/a.dur,0,1),1.7),r=lerp(U*.1,a.R,p),y0=youAt();
+      c.globalAlpha=.9;c.lineWidth=Math.max(2,U*.004)+p*U*.012;c.beginPath();c.arc(a.ax,a.ay,r,0,TAU);c.stroke();
+      c.globalAlpha=.35;c.lineWidth=1.5;c.beginPath();c.arc(a.ax,a.ay,r*.86,0,TAU);c.stroke();
+      c.globalAlpha=.25+.35*p;c.beginPath();c.arc(y0.x,y0.y,U*(.012+.01*p),0,TAU);c.fill();c.globalAlpha=1;continue; // where it will reach you
     }
-    const tip=tipOf(a),heavy=a.kind==='heavy',fade=a.feint?clamp(1-(a.t/(a.dur*.5)-.6)/.4,0,1):1;
-    c.globalAlpha=fade*(tens>0?.75+.25*Math.sin(t*40):.9);c.lineWidth=(heavy?U*.011:1.5)+tens*tens*U*(heavy?.012:.007);
-    c.beginPath();c.moveTo(a.ax,a.ay);c.lineTo(tip.x,tip.y);c.stroke();
+    const heavy=a.kind==='heavy',fade=a.feint?clamp(1-(a.t/(a.dur*.5)-.6)/.4,0,1):1;
+    // its whole path, faint, from the moment it is announced: a volley shows every path up front, then each turns red in order
+    c.globalAlpha=(a.t<0?.2:.16)*fade;c.lineWidth=Math.max(1.2,U*.0025)*(heavy?2:1);if(a.fast)c.setLineDash([U*.02,U*.016]);
+    c.beginPath();c.moveTo(a.ax,a.ay);c.lineTo(a.bx,a.by);c.stroke();c.setLineDash([]);
+    if(a.t<0){c.globalAlpha=1;continue}
+    const tens=clamp((a.t/a.dur-.6)/.4,0,1),tip=tipOf(a);
+    // red lines start at a width that grows with the screen (v2.0: a 1.5 px hairline at any size)
+    c.globalAlpha=fade*(tens>0?.75+.25*Math.sin(t*40):.9);c.lineWidth=(heavy?U*.011:Math.max(2,U*.004))+tens*tens*U*(heavy?.012:.007);
+    if(a.fast)c.setLineDash([U*.03,U*.02]); // a broken line: too fast to cut, guard it
+    c.beginPath();c.moveTo(a.ax,a.ay);c.lineTo(tip.x,tip.y);c.stroke();c.setLineDash([]);
     if(heavy){c.strokeStyle=P.ink;c.lineWidth=Math.max(1.5,U*.003);c.beginPath();c.moveTo(a.ax,a.ay);c.lineTo(tip.x,tip.y);c.stroke();c.strokeStyle=P.red}
-    c.beginPath();c.arc(tip.x,tip.y,U*(heavy?.012:.006)+tens*U*.004,0,TAU);c.fill();
+    if(a.fast){c.lineWidth=Math.max(2,U*.004);c.beginPath();c.arc(tip.x,tip.y,U*.02,0,TAU);c.stroke()} // the guard mark: a small ring at its tip
+    else{c.beginPath();c.arc(tip.x,tip.y,U*(heavy?.012:.006)+tens*U*.004,0,TAU);c.fill()}
     if(tens>0&&!a.feint){c.globalAlpha=.12+.2*tens;c.lineWidth=U*(heavy?.05:.03)*tens;c.beginPath();c.moveTo(a.ax,a.ay);c.lineTo(a.bx,a.by);c.stroke()}
     c.globalAlpha=1;
   }
@@ -1261,9 +1498,11 @@ function drawHUD(){
   const e=enemy,portrait=H>W*1.05,compact=H<430,pad=Math.max(16,U*.035);
   const pl=pad+SAFE.l,top=(W<640||portrait?58:pad)+SAFE.t;
   const nameSz=compact?18:Math.max(22,U*.06),numSz=compact?12:Math.max(14,U*.028),gap1=compact?14:Math.max(18,U*.034);
-  ctx.textAlign='left';ctx.textBaseline='top';
-  ctx.fillStyle=P.red;ctx.font='italic 500 '+numSz+'px '+SERIF;ctx.fillText(e.def.num,pl,top);
-  ctx.fillStyle=P.ink;ctx.font=nameSz+'px '+DISPLAY;ctx.fillText((isDaily?'DAILY · ':'')+e.def.name.toUpperCase(),pl,top+gap1);
+  ctx.textAlign='left';ctx.textBaseline='top';ctx.lineJoin='round';
+  // HUD text gets a paper outline so it reads over ink stains
+  const ht=(txt,x,y,sz)=>{ctx.strokeStyle=P.paper;ctx.lineWidth=Math.min(8,Math.max(3,sz*.2));ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y)};
+  ctx.fillStyle=P.red;ctx.font='italic 500 '+numSz+'px '+SERIF;ht(e.def.num,pl,top,numSz);
+  ctx.fillStyle=P.ink;ctx.font=nameSz+'px '+DISPLAY;ht((isDaily?'DAILY · ':'')+e.def.name.toUpperCase(),pl,top+gap1,nameSz);
   const ebY=top+gap1+nameSz*1.15+(compact?6:10);
   bar(pl,ebY,Math.min(W*.5,U*.6),e.hp/e.def.hp,e.lag/e.def.hp,U*.009,1);
   const lab=Math.max(11,U*.018),lw=Math.max(34,U*.06),blen=Math.min((portrait?W*.62:W*.42),U*.5),low=player.ink<25||dryFlash>0;
@@ -1271,10 +1510,10 @@ function drawHUD(){
   if(portrait){y1=ebY+Math.max(26,U*.07);y2=y1+Math.max(16,U*.036)}
   else{const by=H-pad-SAFE.b;y2=by-U*.01;y1=y2-Math.max(compact?14:16,U*.036)}
   ctx.textBaseline='middle';ctx.font=lab+'px '+DISPLAY;
-  ctx.fillStyle=P.ink;ctx.fillText('Y O U',pl,y1);
-  if(tut&&tut.beat<4){ctx.fillStyle=P.red;ctx.font=lab+'px '+DISPLAY;ctx.fillText("PRACTICE · YOU CAN'T LOSE HERE",pl+lw,y1);ctx.font=lab+'px '+DISPLAY}
+  ctx.fillStyle=P.ink;ht('Y O U',pl,y1,lab);
+  if(tut&&tut.beat<4||drill){ctx.fillStyle=P.red;ctx.font=lab+'px '+DISPLAY;ht(drill?'DRILL · '+TEACH[drill.k].name.toUpperCase()+' · '+drill.ok+' / '+drill.need+" · YOU CAN'T LOSE HERE":"PRACTICE · YOU CAN'T LOSE HERE",pl+lw,y1,lab);ctx.font=lab+'px '+DISPLAY}
   else bar(pl+lw,y1,blen,player.hp/100,player.lag/100,U*.009,2);
-  ctx.fillStyle=low?P.red:P.ink;ctx.fillText('I N K',pl,y2);
+  ctx.fillStyle=low?P.red:P.ink;ht('I N K',pl,y2,lab);
   bar(pl+lw,y2,blen,player.ink/100,0,U*.007,3,low?P.red:P.ink);
   // labels: a short pointer at a bar the first time it matters
   const where={enemy:[pl+Math.min(W*.5,U*.6),ebY],you:[pl+lw+blen,y1],ink:[pl+lw+blen,y2]};
@@ -1307,6 +1546,9 @@ function drawTeaching(c,t){
   if(tut&&tut.beat===2&&e.attacks.length&&tut.ok===0){const a=e.attacks[0],q=a.t/a.dur;if(q>.45){const tip=tipOf(a),mx=lerp(a.ax,tip.x,.75),my=lerp(a.ay,tip.y,.75),pa=a.ang+PI/2,L=U*.14;
     ghost(c,mx-Math.cos(pa)*L,my-Math.sin(pa)*L,mx+Math.cos(pa)*L,my+Math.sin(pa)*L,t,1.1,U*.012)}}
   if(e.state==='sign'&&e.sign){const g=e.sign;ghost(c,g.ax,g.ay,g.bx,g.by,t,1.6,U*.02,P.red)}
+  for(const a of e.attacks){if(a.teach!=='lesson'||a.t<0)continue;const q=a.t/a.dur; // a first showing: show the answer
+    if(a.kind==='ring'||a.fast){if(q>.3){const p=youAt(),k=(t*1.5)%1;c.globalAlpha=.5*(1-k);c.strokeStyle=P.ink;c.lineWidth=Math.max(2,U*.004);c.beginPath();c.arc(p.x,p.y-U*.05,U*(.03+.05*k),0,TAU);c.stroke();c.globalAlpha=1}} // a tap: guard
+    else if(!a.feint&&q>.4){const tip=tipOf(a),mx=lerp(a.ax,tip.x,.75),my=lerp(a.ay,tip.y,.75),pa=a.ang+PI/2,L=U*.14;ghost(c,mx-Math.cos(pa)*L,my-Math.sin(pa)*L,mx+Math.cos(pa)*L,my+Math.sin(pa)*L,t,1.1,U*.012)}} // a cut across it
   if(coachKey==='break'&&e.state==='guard'){ // ghost ink pool beside it, then the cut
     const gx=e.x+U*e.def.wide*.9+U*.08,gy=e.y+U*.12,k=(t%2)/2;
     c.globalAlpha=.35*(k<.6?k/.6:1);c.fillStyle=P.ink;c.beginPath();c.arc(gx,gy,U*(.012+.03*Math.min(1,k/.6)),0,TAU);c.fill();c.globalAlpha=1;
@@ -1340,12 +1582,14 @@ function loop(now){
   if(slow>0){slow-=rdt;dt*=.25}
   // tutorial beat 2: time slows as the red line nears, so the cut can be read
   if(tut&&tut.beat===2&&enemy&&enemy.attacks.length&&tut.ok===0){const a=enemy.attacks[0];if(a.t/a.dur>.5)dt*=.35}
+  if(enemy&&enemy.lessonK&&enemy.attacks.some(a=>a.teach==='lesson'&&a.t/a.dur>.5))dt*=enemy.lessonMiss>=2?.35:.6; // a first showing slows near the end so it can be read
+  if(slowInk&&(state==='fight'||state==='won'||state==='lost'))dt*=.85; // Slow ink: the whole fight at 85% speed
   const t=now/1000;
 
   if(!paused){
     if(state==='fight'){
       fightT+=dt;
-      if(ptr.down&&!ptr.moved)ptr.charge=clamp((now-ptr.downT-250)/750,0,1);
+      if(ptr.down&&!ptr.moved)ptr.charge=clamp((now-ptr.downT-CHARGE_AT)/750,0,1);
       player.guardT=Math.max(0,player.guardT-dt);
       const e0=enemy,refill=e0.turned?9:19; // after the page turns, ink refills slowly (net ~+4/s against its drink): parries fill it
       if(player.inkWait>0)player.inkWait-=dt;else player.ink=Math.min(100,player.ink+refill*dt);
@@ -1392,6 +1636,7 @@ function loop(now){
   const sh=reduce?0:shake*shake*U*.016;
   ctx.save();ctx.translate((Math.random()-.5)*sh*2,(Math.random()-.5)*sh*2);
   ctx.drawImage(stain,0,0,W,H);
+  if(screen==='result'&&resFade<1){ctx.globalAlpha=.8*(1-resFade);ctx.fillStyle=P.paper;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1} // the fight's ink fades back under the result
   if(state==='title'&&screen==='title'){ // the cover shows whoever is selected on the ladder, scaled to fit its reserved box
     const d=DEFS[duel],r=pvBox();
     if(!pv||pv.def!==d)pv={def:d,hp:d.hp,x:0,y:0,state:'idle',lean:0,blade:0,alpha:0,flash:0,seed:duel*13.7+1,guardT:0,attacks:[],phase:0};
@@ -1428,6 +1673,7 @@ function loop(now){
   drawWords(rdt);
   ctx.restore();
   drawHUD();
+  drawDebug();
   placeCoach();
   if(hurt>0){ctx.globalAlpha=.5*hurt;ctx.fillStyle=hurtVignette();ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
 }
@@ -1438,7 +1684,7 @@ cv.addEventListener('pointermove',ptMove);
 cv.addEventListener('pointerup',ptUp);
 cv.addEventListener('pointercancel',ptUp);
 cv.addEventListener('lostpointercapture',ev=>{if(ptr.down&&ev.pointerId===ptr.id)finishStroke()});
-window.addEventListener('blur',()=>{if(ptr.down)finishStroke()});
+window.addEventListener('blur',()=>{if(ptr.down)finishStroke();pauseFight()}); // the embed lost focus (a click beside it): Space would scroll the page, so stop
 window.addEventListener('keyup',e=>{if(e.key===' '||e.code==='Space')e.preventDefault()});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 for(const ev of['touchend','click'])window.addEventListener(ev,()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},{passive:true});
@@ -1446,20 +1692,22 @@ window.addEventListener('resize',resize);
 // If the graphics driver drops the canvas (the "black screen" case), pause the fight, drop to low
 // quality and rebuild the page when the browser hands the canvas back.
 cv.addEventListener('contextlost',e=>{e.preventDefault();if(state==='fight')togglePause()});
-cv.addEventListener('contextrestored',()=>{lowQ=false;setLowQ(true);applyTheme()});
+cv.addEventListener('contextrestored',()=>{for(const q in paperCache)delete paperCache[q];lowQ=false;setLowQ(true);applyTheme()});
 for(const off of[stain,paper])off.addEventListener('contextrestored',()=>{makePaper();vignette=null});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='fight')togglePause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseFight()});
 window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
-  if(k===' '||e.code==='Space'){e.preventDefault();if(!e.repeat){setTouchUI(false);guard()}return} // Space guards; never presses a focused button
+  if(k===' '||e.code==='Space'){e.preventDefault();if(!e.repeat){setTouchUI(false);if(state==='fight')track('input-key',true);guard()}return} // Space guards; never presses a focused button
   if(k==='p')togglePause(); // Esc is left alone: browsers and portals use it to leave fullscreen
   else if(k==='t')setDark(!dark);
   else if(k==='m')toggleMute();
+  else if(k==='d')toggleDbg();
 });
 // ---- settings panel ----
 function setDark(v){dark=v;applyTheme();store()}
 function toggleMute(){soundOn=!soundOn;syncSettings();audio();if(AC)master.gain.setTargetAtTime(soundOn?1:0,AC.currentTime,.05);store()}
 function syncSettings(){$('#vMusic').value=Math.round(musicVol*100);$('#vSfx').value=Math.round(sfxVol*100);
+  $('#bSlow').setAttribute('aria-pressed',String(slowInk));$('#bSlow').textContent=slowInk?'On':'Off';
   $('#bMute').setAttribute('aria-pressed',String(!soundOn));$('#bMute').textContent=soundOn?'Off':'On'}
 let setPaused=false,setClosedAt=0; // setPaused: the fight was paused by opening settings, so closing resumes it
 function openSettings(open){
@@ -1469,13 +1717,18 @@ function openSettings(open){
   else{setClosedAt=performance.now();if(setPaused&&state==='paused'){setPaused=false;togglePause()}setPaused=false}
 }
 $('#bSet').addEventListener('click',()=>openSettings($('#settings').hidden));
-document.addEventListener('pointerdown',e=>{const pn=$('#settings');if(!pn.hidden&&!pn.contains(e.target)&&!$('#bSet').contains(e.target))openSettings(false)},true);
+document.addEventListener('pointerdown',e=>{const pn=$('#settings');if(!pn.hidden&&!pn.contains(e.target)&&!$('#bSet').contains(e.target)){if($('#pTitle').contains(e.target))setPaused=false;openSettings(false)}},true); // pressing Title closes Settings without resuming the fight
 $('#thLight').addEventListener('click',()=>setDark(false));
 $('#thDark').addEventListener('click',()=>setDark(true));
 $('#bMute').addEventListener('click',toggleMute);
+$('#bSlow').addEventListener('click',()=>{slowInk=!slowInk;if(slowInk)track('slow-ink-on',true);syncSettings();store()});
+$('#bHow2').addEventListener('click',()=>{audio();replayTutorial()});
+$('#bDrill').addEventListener('click',()=>{audio();startDrill()});
 $('#vMusic').addEventListener('input',e=>{musicVol=e.target.value/100;audio();if(AC)musicBus.gain.setTargetAtTime(.5*musicVol,AC.currentTime,.03);store()});
 $('#vSfx').addEventListener('input',e=>{sfxVol=e.target.value/100;audio();if(AC){sfxBus.gain.setTargetAtTime(.9*sfxVol,AC.currentTime,.03);sfx.guard()}store()});
 $('#bPause').addEventListener('click',togglePause);
+$('#pTitle').addEventListener('click',e=>{e.stopPropagation();quitFight()});
+{let taps=[];$('#credit').addEventListener('click',()=>{const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);if(taps.length>=5){taps=[];toggleDbg()}})} // five taps on the credit: the test readout on phones
 $('#bSkip').addEventListener('click',skipTutorial);
 $('#bHow').addEventListener('click',()=>{openSettings(false);replayTutorial()});
 $('#paused').addEventListener('click',()=>{if(performance.now()-setClosedAt>400)togglePause()}); // a tap that closed settings doesn't also unpause
