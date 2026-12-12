@@ -406,12 +406,20 @@ function load(){try{const d=JSON.parse(localStorage.getItem('inkduel')||'null');
    from the official hosts. */
 const GC_CODE='inkduel';
 const gcSent={};
-function track(ev,once){
-  if(!GC_CODE||!/(^|\.)(itch\.io|itch\.zone|hwcdn\.net|github\.io|crazygames\.com|crazygames\.io)$/.test(location.hostname))return;
+// Dev switch: open the game with ?nocount (or type "nocount" on the title screen) and this device stops counting.
+let gcOff=false;try{if(/[?&]nocount\b/.test(location.search))localStorage.setItem('inkduel-nocount','1');gcOff=localStorage.getItem('inkduel-nocount')==='1'}catch(_){}
+function track(ev,once,beacon){
+  if(gcOff||!GC_CODE||!/(^|\.)(itch\.io|itch\.zone|hwcdn\.net|github\.io|crazygames\.com|crazygames\.io)$/.test(location.hostname))return;
   if(once){if(gcSent[ev])return;gcSent[ev]=1}
-  try{const i=new Image();i.src='https://'+GC_CODE+'.goatcounter.com/count?e=1&p='+encodeURIComponent(ev)+'&t='+encodeURIComponent(ev)+
-    '&s='+encodeURIComponent(innerWidth+','+innerHeight+','+(window.devicePixelRatio||1))+(navigator.webdriver?'&b=153':'')+'&rnd='+Math.random().toString(36).slice(2)}catch(_){}
+  try{const u='https://'+GC_CODE+'.goatcounter.com/count?e=1&p='+encodeURIComponent(ev)+'&t='+encodeURIComponent(ev)+
+    '&s='+encodeURIComponent(innerWidth+','+innerHeight+','+(window.devicePixelRatio||1))+(navigator.webdriver?'&b=153':'')+'&rnd='+Math.random().toString(36).slice(2);
+    if(beacon&&window.fetch){fetch(u,{mode:'no-cors',keepalive:true,credentials:'omit'}).catch(()=>{});return} // page closing: keepalive lets it finish after the page is gone
+    const i=new Image();i.src=u}catch(_){}
 }
+// Where a player was when they left: title, a tutorial beat, or a fight (one count per page load)
+let gcWhere='title';
+window.addEventListener('pagehide',()=>track('left-'+gcWhere,true,true));
+const lenBucket=t=>t<30?'0-30s':t<60?'30-60s':t<90?'60-90s':t<120?'90-120s':t<180?'2-3m':'3m+';
 window.addEventListener('error',e=>track('error: '+String(e&&e.message||'?').slice(0,80),true));
 window.addEventListener('unhandledrejection',e=>track('error: '+String(e&&e.reason||'?').slice(0,80),true));
 
@@ -783,7 +791,7 @@ function buildLadder(){
     if(i>=unlocked)b.disabled=true;if(i===duel)b.classList.add('sel');
     b.addEventListener('click',()=>{duel=i;buildLadder()});el.appendChild(b)});
 }
-function toTitle(){sealMark={i:-1,k:''};tut=null;drill=null;replayTut=false;ptr.down=false;words=[];flashes=[];hurt=0;coach('');labels=[];document.body.classList.remove('tutorial');if(flip){flip=false;applyTheme()}setMusic('title');setState('title');enemy=null;particles=[];clearStain();hint('');duel=Math.min(duel,unlocked-1);buildLadder();show('title')}
+function toTitle(){gcWhere='title';sealMark={i:-1,k:''};tut=null;drill=null;replayTut=false;ptr.down=false;words=[];flashes=[];hurt=0;coach('');labels=[];document.body.classList.remove('tutorial');if(flip){flip=false;applyTheme()}setMusic('title');setState('title');enemy=null;particles=[];clearStain();hint('');duel=Math.min(duel,unlocked-1);buildLadder();show('title')}
 function toCard(i,skipCard,defOverride){
   drill=null;$('#result').classList.remove('drill');
   if(!defOverride){isDaily=false;daily=null}
@@ -806,6 +814,7 @@ function toCard(i,skipCard,defOverride){
 function startFight(){
   setMusic('fight',duel);setState('fight');show('');fightW=W;
   if(enemy){const h=home();enemy.tx=h.x;enemy.ty=h.y} // from the card box to its fighting spot
+  gcWhere=(isDaily?'daily':enemy?'fight-'+enemy.def.num:'fight');
   if(tut)tutBeat(1);
   // The first time ever, an opponent opens with the attack type it introduces (the Bellwether: one ring you can't lose)
   if(enemy&&enemy.def.flip){const d=!(dark!==flip);window.requestIdleCallback?requestIdleCallback(()=>prePaper(d),{timeout:600}):setTimeout(()=>prePaper(d),300)} // the page-turn sheet, ready before it's needed
@@ -815,6 +824,7 @@ function startFight(){
 // ---- the Hollow Reed tutorial ----
 function tutBeat(n){
   const e=enemy;tut.beat=n;tut.t=0;tut.ok=0;tut.wait=0;e.attacks.length=0;e.state='idle';
+  if(n<4){gcWhere='tut-'+n;if(!tutDone)track('tut-beat-'+n,true)}else gcWhere='fight-'+e.def.num;
   document.body.classList.toggle('tutorial',n<4);
   if(n===1){e.next=1e9;coach('Draw one fast line through it.',0,'t1')}
   else if(n===2){e.next=1.2;coach('Cut the red line before it lands.',0,'t2')}
@@ -875,6 +885,7 @@ function endFight(won){
   // the coach: what hit you most and the answer, plus how you defended. It sits on the result screen, so retries stay quiet.
   const hb=stats.hitBy,top=Object.keys(hb).sort((x,y)=>hb[y]-hb[x])[0],grades=stats.parry+' parr'+(stats.parry===1?'y':'ies')+(stats.perfects?' ('+stats.perfects+' perfect)':'')+' · '+stats.guards+' guard'+(stats.guards===1?'':'s');
   track('fight-'+(isDaily?'daily':e.def.num)+(won?'-win':'-loss-'+(top||'none')));
+  if(!(tut&&tut.beat<4)&&!drill)track('len-'+(isDaily?'daily':e.def.num)+(won?'-win-':'-loss-')+lenBucket(t));gcWhere='result';
   if(!won&&!isDaily){if(lossRun.i===duel)lossRun.n++;else{lossRun.i=duel;lossRun.n=1}lossRun.k=top||'line'}else if(won&&lossRun.i===duel)lossRun.n=0;
   $('#rCoach').textContent=won?grades:(top?'Hit most by '+TEACH[top].name+' ('+hb[top]+'). '+TEACH[top].fix+' ':'')+'You made '+grades+'.'+(stats.hitCharge>=2?' '+stats.hitCharge+' hits came while you pooled ink: Break only into its guard ring or while it reels.':'')+(lossRun.n>=3&&!isDaily?' Drill: practise '+TEACH[lossRun.k].name+' where you can\'t lose.':'');
   $('#result').classList.toggle('drill',!won&&!isDaily&&lossRun.n>=3);
@@ -1695,8 +1706,10 @@ cv.addEventListener('contextlost',e=>{e.preventDefault();if(state==='fight')togg
 cv.addEventListener('contextrestored',()=>{for(const q in paperCache)delete paperCache[q];lowQ=false;setLowQ(true);applyTheme()});
 for(const off of[stain,paper])off.addEventListener('contextrestored',()=>{makePaper();vignette=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseFight()});
+let gcTyped='';
 window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
+  if(state==='title'&&k.length===1){gcTyped=(gcTyped+k).slice(-7);if(gcTyped==='nocount'){gcOff=!gcOff;try{localStorage.setItem('inkduel-nocount',gcOff?'1':'0')}catch(_){}hint(gcOff?'Counting off on this device':'Counting on again',2.5);return}}
   if(k===' '||e.code==='Space'){e.preventDefault();if(!e.repeat){setTouchUI(false);if(state==='fight')track('input-key',true);guard()}return} // Space guards; never presses a focused button
   if(k==='p')togglePause(); // Esc is left alone: browsers and portals use it to leave fullscreen
   else if(k==='t')setDark(!dark);
@@ -1746,6 +1759,7 @@ syncSettings();
 resize();applyTheme();buildLadder();
 if(document.fonts&&document.fonts.load){document.fonts.load('40px "Anton"').catch(()=>{});document.fonts.load('italic 20px "Newsreader"').catch(()=>{})}
 requestAnimationFrame(t=>{last=t;loop(t)});
+track(tutDone?'open-returning':'open-new',true); // the game loaded and the title is up
 
 })();
 </script>
