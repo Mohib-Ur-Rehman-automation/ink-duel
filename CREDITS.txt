@@ -1,0 +1,10 @@
+Ink Duel v3
+(c) 2026 Mohib Ur Rehman. All rights reserved.
+
+Music recordings (audio/): public-domain (CC0) instrument samples from
+Versilian Studios: VCSL (Versilian Community Sample Library) and VSCO 2 CE.
+Pipe organ samples by Simon Dalzell of Ivy Audio, released through VCSL.
+Every note was measured and retuned for the game.
+
+Fonts (fonts/): IM Fell English SC, Shippori Mincho B1, Zhi Mang Xing,
+Newsreader and Anton, all under the SIL Open Font License 1.1.
