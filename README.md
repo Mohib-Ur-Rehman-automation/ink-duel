@@ -9,6 +9,8 @@ A one-screen browser game where the stroke you draw is the attack. Nine opponent
 
 **Watch the trailer:** https://youtu.be/eA9YHhybKLE
 
+**Follow along:** [YouTube](https://www.youtube.com/@MohibUrRehmanGames) · [Instagram](https://www.instagram.com/mohiburrehmangames/) · [TikTok](https://www.tiktok.com/@mohiburrehmangames)
+
 > They took your name, stroke by stroke. Cut it back.
 
 ## How to play
