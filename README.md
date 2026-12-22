@@ -7,6 +7,8 @@ A one-screen browser game where the stroke you draw is the attack. Nine opponent
 
 **Play it:** https://mohiburrehman.itch.io/ink-duel or https://mohib-ur-rehman-automation.github.io/ink-duel/
 
+**Watch the trailer:** https://youtu.be/eA9YHhybKLE
+
 > They took your name, stroke by stroke. Cut it back.
 
 ## How to play
