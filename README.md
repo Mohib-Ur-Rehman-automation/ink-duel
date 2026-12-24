@@ -85,7 +85,7 @@ The official versions send anonymous play counts to [GoatCounter](https://www.go
 * `fonts/`: IM Fell English SC, Shippori Mincho B1, Zhi Mang Xing, Newsreader and Anton, all under the SIL Open Font License 1.1.
 * `CREDITS.txt`: where the recordings and fonts come from.
 
-To play without internet, download `Ink-Duel-v3.1-offline.html` and open it. The normal `index.html` needs a local server (for example `python -m http.server`), because the browser may block the music when it is opened straight from disk. Opened straight from disk, the browser may block it, so serve the folder (for example `python -m http.server`) to play it locally.
+To play without internet, download `Ink-Duel-v3.1-offline.html` and open it. The normal `index.html` needs a local server (for example `python -m http.server`), because the browser may block the music when it is opened straight from disk.
 
 ## What's new in v3
 
