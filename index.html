@@ -3,7 +3,7 @@
   Ink Duel
   Copyright (c) 2026 Mohib Ur Rehman. All rights reserved.
   Designed and directed by Mohib Ur Rehman.
-  Version 3 (December 2026)
+  Version 3.1 (December 2026)
   Official versions: https://mohib-ur-rehman-automation.github.io/ink-duel/
                      https://github.com/Mohib-Ur-Rehman-automation/ink-duel
   You may play this game and read this code. You may not copy, re-upload,
@@ -455,6 +455,90 @@ html body .ladder button{width:auto!important;min-width:2.1em!important;padding:
    dark grounds and the Ink Sea too (it was a fixed dark rgba, invisible there) */
 html body .marks li::before{border-color:color-mix(in srgb,var(--ink) 45%,transparent)!important}
 html body .marks li.got::before,html body .marks li.new::before{border-color:var(--red)!important}
+/* ===== v3.5, 24 Dec 2026: every screen size, and the opponent on every screen ===== */
+/* underlines sit under the words, however tall the tap area is */
+#bar button,.link,.go.ghost{background-position:0 calc(50% + .82em)!important}
+@media (pointer:coarse){#settings .srow:nth-child(1) small,#settings .srow:nth-child(4) small{display:none} /* keyboard hints */
+.go.ghost,.link,#pTitle,#bSkip{min-height:44px!important;min-width:44px}.go:not(.ghost){min-height:48px}}
+.go:not(.ghost){display:inline-grid;place-items:center;font-size:clamp(17px,min(4.4vw,3.8vh),28px)!important;min-height:44px}
+#title #bBegin{font-size:clamp(20px,min(5.4vw,4.6vh),40px)!important}
+#credit,#tMarks{white-space:nowrap}
+/* picker: name beside its numeral, acts set apart, three pips per opponent for the marks earned */
+html body #title.on .pick{grid-template-columns:1fr auto auto 1fr}
+.pick .pnum{grid-column:2}.pick h2{grid-column:3}
+html body .ladder button{position:relative;height:auto!important;min-height:max(2.1em,38px);min-width:max(2.1em,34px)!important;align-content:center;font-size:clamp(14px,min(1.5vw,2.4vh),22px)!important}
+.ladder button.act{margin-left:clamp(4px,1vw,14px)}
+.ladder .pips{display:flex;gap:3px;justify-content:center;margin-top:3px}
+.ladder .pips i{width:max(4px,calc(5 * var(--u)));height:max(4px,calc(5 * var(--u)));border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;opacity:.55}
+.ladder .pips i.on{background:currentColor;opacity:1}
+.ladder button[disabled] .pips{visibility:hidden}
+@media (max-aspect-ratio:23/20){
+  html body #title.on h1{font-size:clamp(40px,min(20.3vw,13vh),230px)!important;white-space:nowrap}
+  html body #title.on h1 span{display:inline;margin-left:.14em!important}
+  #title .tag p{font-size:clamp(13px,min(3.5vw,2.1vh),26px)!important;text-align:left}
+  html body #title.on .start .link{flex:none}
+  html body .ladder button{font-size:clamp(14px,min(3vw,2vh),24px)!important;min-height:max(2.3em,44px)}
+}
+@media (max-width:520px){html body #title.on .pick .ladder{display:grid!important;grid-template-columns:repeat(12,minmax(0,23px));gap:6px 0!important;justify-content:center;justify-self:stretch}html body .ladder button{grid-column:span 2;justify-self:stretch;min-width:0!important;padding:0!important}html body .ladder button:nth-of-type(7){grid-column:4 / span 2}.ladder .brk{display:none!important}.ladder button.act{margin-left:0}}
+@media (max-aspect-ratio:23/20) and (max-height:620px){#title .tag{display:none}}
+@media (max-width:300px){html body #title.on .meta{flex-wrap:wrap;gap:4px 8px}}
+@media (max-width:340px){html body #title.on .meta{gap:8px}#credit,#tMarks{font-size:11px!important;letter-spacing:0!important}}
+@media (max-height:420px) and (min-aspect-ratio:23/20),(pointer:coarse) and (max-height:560px) and (min-aspect-ratio:23/20){
+  html body #title.on .pick{grid-template-columns:1fr auto auto;padding-top:8px}
+  html body #title.on .pick .ladder{display:grid!important;grid-template-columns:repeat(5,40px);gap:4px 3px!important;max-width:none}
+  html body .ladder button{min-height:40px;width:40px!important;min-width:0!important}.ladder button.act{margin-left:0}
+  html body #title.on h1{font-size:clamp(30px,min(8.4vw,22vh),200px)!important}
+}
+/* won / lost: the opponent keeps its own area, cut in two or still standing */
+#rv,#ev{min-width:0;min-height:0;align-self:stretch;justify-self:stretch}
+#result{grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"seal rv verdict" "foot foot foot"}
+#result #rv{grid-area:rv}#result .bigseal{grid-area:seal}#result .verdict{grid-area:verdict;font-size:clamp(30px,min(9.6vw,15vh),170px)!important;white-space:nowrap}#result .foot{grid-area:foot}
+#result .bigseal .seal{width:clamp(72px,min(16vw,30vh),300px)}
+html.dark .verdict small{background-image:none!important} /* the old strike picture doubled up in dark mode */
+#result.lost .verdict small::after{display:none} /* it still stands: only a beaten name is struck out */
+#result .acts{gap:clamp(18px,2.4vw,32px)!important;margin-left:auto}#rCoach{text-wrap:balance}
+@media (max-aspect-ratio:23/20){
+  #result{grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"rv rv" "seal verdict" "foot foot";row-gap:clamp(8px,1.8vh,22px)}
+  #result .bigseal{margin:0}#result .bigseal .seal{width:clamp(60px,min(24vw,14vh),220px)}
+  #result .verdict{font-size:clamp(30px,min(12.8vw,9vh),150px)!important}
+  #result .foot{padding-top:0;gap:14px}#result .marks{margin-bottom:0}
+  #result .acts{justify-content:space-between;flex-wrap:nowrap}#result .acts .go{flex:none}
+}
+/* paused */
+#paused div{font-family:var(--mark)!important;font-size:clamp(40px,min(20vw,26vh),190px)!important;line-height:1}
+#pTitle{font-size:clamp(17px,min(4.4vw,3.6vh),26px)!important}
+/* the ending: all nine across the top, then the name, then the register */
+#end{grid-template-rows:minmax(0,1fr) auto auto!important;row-gap:clamp(4px,1.6vh,18px)!important}
+#end #ev{grid-column:1 / -1;grid-row:1}#end .bigseal{grid-row:2;align-self:center;margin:0}#end .verdict{grid-row:2!important}#end .foot{grid-row:3!important;padding-top:0}
+#end.nine #eList{justify-items:stretch!important}
+#end.nine #eList li{display:grid!important;grid-template-columns:auto 1fr auto!important;column-gap:.55em!important;white-space:nowrap;text-align:left;justify-content:stretch!important}
+#eList li i{width:auto!important;min-width:1.7em!important;height:1.55em!important;padding:0 .3em;line-height:1!important}
+#end .foot{flex-direction:row!important;align-items:flex-end!important;justify-content:flex-end!important;gap:clamp(18px,3vw,44px)!important}
+#end .acts .go{flex:none!important}
+@media (max-aspect-ratio:23/20){
+  #end .bigseal{display:block!important;grid-column:1;justify-self:end;align-self:start}#end .bigseal .seal{width:clamp(54px,min(21vw,12vh),190px)!important}
+  #end.nine .verdict{font-size:clamp(28px,min(11.5vw,7vh),120px)!important;justify-self:stretch;text-align:left;align-items:stretch!important}#end .verdict small{margin:0 0 .3em!important}
+  #end.nine #eList li{font-size:clamp(14px,min(4.3vw,2.4vh),30px)!important}#end.nine #eList li span{font-size:1em!important}
+  #end.nine #eList{row-gap:clamp(3px,.8vh,10px)!important}
+  #end .foot{justify-content:space-between!important}#end .acts{width:auto}
+}
+@media (max-height:420px) and (min-aspect-ratio:23/20){#end{grid-template-rows:0 minmax(0,1fr) auto!important}#end .verdict{align-self:start}#end .bigseal{align-self:start!important}#end .bigseal .seal{width:21vh!important}#end.nine #eList{column-gap:14px!important}#end.nine #eList li{font-size:max(11px,min(1.75vw,3.9vh))!important}#end.nine #eList li span{font-size:1em!important;min-width:3.6em!important}}
+/* settings in the game's own hand: no box shadow, ink sliders, no wide spacing */
+#settings{box-shadow:none;letter-spacing:.02em;font:500 clamp(15px,1.1vw,20px)/1.15 "Shippori Mincho B1",serif;gap:2px;padding:8px clamp(16px,1.6vw,26px) 12px;border-width:2px;border-radius:3px 6px 2px 7px}
+#settings .srow{min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+#settings .srow small{letter-spacing:0}
+.seg button,#bMute,#bSlow{min-height:36px;padding:.45em .85em;border-radius:2px 4px 2px 3px}
+#bMute,#bSlow{min-width:64px}
+#settings input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:44px}
+#settings input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink);border-radius:3px 1px 4px 1px}
+#settings input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;background:var(--ink);border:3px solid var(--paper);outline:2px solid var(--ink);border-radius:4px 6px 3px 5px;transform:rotate(-5deg)}
+#settings input[type=range]::-moz-range-track{height:4px;background:var(--ink);border-radius:2px}
+#settings input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink);border:3px solid var(--paper);outline:2px solid var(--ink);border-radius:4px}
+#settings #bHow{min-height:44px;margin-top:4px}
+@media (max-height:440px) and (min-aspect-ratio:23/20){#settings:not([hidden]){width:min(620px,calc(100vw - 32px));grid-template-columns:1fr 1fr;column-gap:26px}#settings .srow small{display:block;margin:3px 0 0}}
+@media (pointer:coarse) and (min-width:521px){html body .ladder button{min-width:40px!important;min-height:44px}}
+/* keyboard focus is always visible */
+button:focus-visible,#settings input:focus-visible{outline:2px solid var(--ink)!important;outline-offset:3px!important}
 </style>
 </head>
 <body class="on-title">
@@ -475,7 +559,7 @@ html body .marks li.got::before,html body .marks li.new::before{border-color:var
 </div>
 
 <section id="title" class="screen on">
-  <div class="meta"><p id="credit">&copy; 2026 Mohib Ur Rehman &middot; v3</p><div class="prog"><span class="seal-slot"></span><span id="tMarks"></span></div></div>
+  <div class="meta"><p id="credit">&copy; 2026 Mohib Ur Rehman &middot; v3.1</p><div class="prog"><span class="seal-slot"></span><span id="tMarks"></span></div></div>
   <div class="hero">
     <div id="pv" aria-hidden="true"></div>
     <div class="pick"><p class="pnum" id="pvNum">I</p><h2 id="pvName">Hollow Reed</h2><div class="ladder" id="ladder" role="group" aria-label="Choose opponent"></div></div>
@@ -493,6 +577,7 @@ html body .marks li.got::before,html body .marks li.new::before{border-color:var
 </section>
 
 <section id="result" class="screen">
+  <div id="rv" aria-hidden="true"></div>
   <div class="bigseal seal-slot"></div>
   <div class="verdict"><small id="rName"></small><span id="rWord"></span></div>
   <div class="foot">
@@ -514,6 +599,7 @@ html body .marks li.got::before,html body .marks li.new::before{border-color:var
 </section>
 
 <section id="end" class="screen">
+  <div id="ev" aria-hidden="true"></div>
   <div class="bigseal seal-slot"></div>
   <div class="verdict"><small>Act I complete</small>Act I<br>is yours<ul id="eList"></ul></div>
   <div class="foot">
@@ -522,7 +608,7 @@ html body .marks li.got::before,html body .marks li.new::before{border-color:var
   </div>
 </section>
 
-<section id="paused" class="screen"><div>PAUSED</div><p class="it" id="pHow">Click to resume</p><button class="go ghost" id="pTitle" type="button">Title</button></section>
+<section id="paused" class="screen"><div>Paused</div><p class="it" id="pHow">Click to resume</p><button class="go ghost" id="pTitle" type="button">Title</button></section>
 <p id="hint" class="it" aria-live="polite"></p>
 <p id="coach" aria-live="polite"></p>
 <button id="bSkip" type="button">Skip tutorial</button>
@@ -711,7 +797,7 @@ let lowQ=false,maxP=260;
 function resize(){
   requestAnimationFrame(fitName);
   const old={x:S.x,y:S.y,w:S.w,h:S.h},wasLand=W>H,oldU=U;
-  W=window.innerWidth||800;H=window.innerHeight||600;U=Math.min(W,H);DPR=lowQ?1:Math.min(window.devicePixelRatio||1,1.5);
+  W=window.innerWidth||800;H=window.innerHeight||600;U=Math.min(W,H);DPR=lowQ?1:Math.min(window.devicePixelRatio||1,clamp(Math.sqrt(2.2e6/(W*H)),1.5,2));
   S.w=Math.min(W,H*2);S.h=H;S.x=(W-S.w)/2;S.y=0;readSafe();
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   // keep the ink already on the page: copy it out, resize, scale it back in (a resize used to wipe it)
@@ -789,7 +875,7 @@ const M={bpm:136,root:0,mode:'title',step:0,next:0,inten:0,v:-1,seq:null,layer:0
 const SCALE=[0,1,5,7,8]; // D, Eb, G, A, Bb: one five-note scale shared by the score and every hit sound
 const nf=i=>146.83*Math.pow(2,(SCALE[((i%5)+5)%5]+12*Math.floor(i/5)+M.root)/12);
 function audio(){
-  if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}
+  if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
   try{
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();
     const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;
@@ -1316,7 +1402,8 @@ function buildLadder(){titleFollow();
   $('#pvNum').textContent=DEFS[duel].num;$('#pvName').textContent=DEFS[duel].name;
   document.body.classList.toggle('tut-done',tutDone);
   const el=$('#ladder');el.textContent='';
-  DEFS.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent=d.num;b.title=d.name;
+  DEFS.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent=d.num;b.title=d.name;if(i&&i%3===0)b.classList.add('act');
+    {const mk=marks[i],n=(mk&1)+(mk>>1&1)+(mk>>2&1),p=document.createElement('span');p.className='pips';p.innerHTML='<i'+(n>0?' class="on"':'')+'></i><i'+(n>1?' class="on"':'')+'></i><i'+(n>2?' class="on"':'')+'></i>';b.appendChild(p);b.setAttribute('aria-label',d.num+', '+d.name+', '+n+' of 3 marks')}
     if(i>=unlocked)b.disabled=true;if(i===duel)b.classList.add('sel');
     b.addEventListener('click',()=>{duel=i;buildLadder()});if(i===6){const k=document.createElement('i');k.className='brk';el.appendChild(k)}el.appendChild(b)});
 }
@@ -1436,6 +1523,7 @@ function endFight(won){
   {const nw=n=>['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'][n]||String(n),cap=x=>x[0].toUpperCase()+x.slice(1);$('#rCoach').textContent=won?'Cut down in '+t.toFixed(1)+' seconds. '+cap(nw(stats.parry))+' parr'+(stats.parry===1?'y':'ies')+(stats.perfects?', '+nw(stats.perfects)+' perfect':'')+', '+(stats.hits===0?'never struck':stats.hits===1?'struck once':'struck '+nw(stats.hits)+' times')+'.':$('#rCoach').textContent}$('#sTime').textContent=t.toFixed(1);$('#sParry').textContent=stats.parry;$('#sHits').textContent=stats.hits;
   cpReached=!won&&!isDaily&&actOf(duel)===3?e.phase:0;$('#bCheck').hidden=!cpReached;$('#bCheck').textContent='From phase '+['','II','III'][cpReached];
   $('#bNext').style.display=won&&!isDaily?'':'none';$('#bNext').textContent=duel<DEFS.length-1?'Next':'Finish';
+  after={e:figure(duel),won,t:0};
   hint('');M.mode='over';setState(won?'won':'lost');show('result');
 }
 function showEnd(){
@@ -2497,10 +2585,11 @@ function drawHUD(){
     const maxW=Math.min(W-pl-SAFE.r-16-fs*1.6,fs*30),lines=[];let cur='';
     for(const wd of l.text.split(' ')){const tryL=cur+(cur===''?'':' ')+wd;if(ctx.measureText(tryL).width>maxW&&cur!==''){lines.push(cur);cur=wd}else cur=tryL}
     lines.push(cur);const tw=Math.max(...lines.map(t=>ctx.measureText(t).width)),bh=lines.length*lh+fs*.5;
-    let x=bx+14,y=byy-bh/2;if(x+tw+fs*1.6>W-SAFE.r-8){x=Math.max(pl,W-SAFE.r-8-tw-fs*1.4);y=l.which!=='enemy'&&!portrait?Math.min(byy,y1)-fs*.9-bh:Math.max(byy,y2)+fs*1.1} // bars at the bottom: the label goes above them
+    const off=l.which==='enemy'?Math.max(11,U*.026)*(1.8+((e.def.m3?3:e.def.m2?2:1)-1)*1.6):0; // past the phase pips
+    let x=bx+14+off,y=byy-bh/2,side=true;if(x+tw+fs*1.6>W-SAFE.r-8){side=false;x=Math.max(pl,W-SAFE.r-8-tw-fs*1.4);y=l.which!=='enemy'&&!portrait?Math.min(byy,y1)-fs*.9-bh:Math.max(byy,y2)+fs*1.1} // bars at the bottom: the label goes above them
     for(const q of placed)if(x-6<q[2]&&x-6+tw+fs*1.2>q[0]&&y<q[3]&&y+bh>q[1])y=(y>=q[1]?q[3]+4:q[1]-4-bh); // a second label stacks next to the first
     placed.push([x-6,y,x-6+tw+fs*1.2,y+bh]);
-    ctx.globalAlpha=al;ctx.strokeStyle=P.ink;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(bx+6,byy);if(Math.hypot(x-bx,y+bh/2-byy)<=48)ctx.strokeStyle='rgba(0,0,0,0)';ctx.quadraticCurveTo((bx+x)/2,Math.min(byy,y+bh/2)-fs*.6,x-6,y+bh/2);ctx.stroke();ctx.font='italic 500 '+fs+'px '+SERIF;
+    ctx.globalAlpha=al;ctx.strokeStyle=P.ink;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(bx+6,byy);if(Math.hypot(x-bx,y+bh/2-byy)<=48||side&&off)ctx.strokeStyle='rgba(0,0,0,0)';ctx.quadraticCurveTo((bx+x)/2,Math.min(byy,y+bh/2)-fs*.6,x-6,y+bh/2);ctx.stroke();ctx.font='italic 500 '+fs+'px '+SERIF;
     ctx.fillStyle=P.ink;ctx.textBaseline='middle';ctx.strokeStyle=P.paper;ctx.lineWidth=4;lines.forEach((t,k)=>{ctx.strokeText(t,x+2,y+fs*.25+lh*(k+.5));ctx.fillText(t,x+2,y+fs*.25+lh*(k+.5))});
     if(window.__lbl)window.__lbl.push([x-6,y,x-6+tw+fs*1.2,y+bh]);
     ctx.globalAlpha=1}
@@ -2567,6 +2656,52 @@ function drawWords(rdt){drawTally();
     ctx.restore();
   }
   ctx.globalAlpha=1;
+}
+/* ---------- v3.5: the opponent on every screen ---------- */
+// a still figure for the menus: any opponent, fitted to a box by its measured bounds
+const figure=i=>({def:DEFS[i],hp:DEFS[i].hp,x:0,y:0,state:'idle',lean:0,blade:0,alpha:1,flash:0,seed:i*13.7+1,guardT:0,attacks:[],phase:0});
+function fitIn(d,r){const B=d.box||[-.25,-.3,.25,.3],bw=(B[2]-B[0])*U,bh=(B[3]-B[1])*U,sc=Math.min(r.height/bh,r.width/bw);
+  return{sc,x:r.left+r.width/2-(B[0]+B[2])/2*U*sc,y:r.top+r.height/2-(B[1]+B[3])/2*U*sc}}
+function drawFit(c,e,r,t){const q=fitIn(e.def,r);if(q.sc<.02)return;c.save();c.translate(q.x,q.y);c.scale(q.sc,q.sc);drawEnemy(c,e,t);c.restore()}
+// one broad dry brush sweep behind the figure, drawn left to right, kept inside its box
+function wash(c,r,k,seed){
+  if(r.width<60||r.height<60||k<=0)return;const n=lowQ?22:46,L=Math.min(r.width,r.height*1.7)*.98,hw=Math.min(r.height*.2,L*.17),cx=r.left+r.width/2,cy=r.top+r.height*.56,up=Math.min(r.height*.2,L*.16);
+  c.save();c.beginPath();c.rect(r.left,r.top,r.width,r.height);c.clip();c.fillStyle=P.ink;
+  for(let b=0;b<n;b++){const f=b/(n-1),o=(f-.5)*2*hw,ed=1-Math.pow(Math.abs(f-.5)*2,3),a0=.08*hash(b*2.7+seed)+(1-ed)*.07,a1=.6+.4*hash(b*5.1+seed)*(.5+.5*ed),end=Math.min(k,a1);if(end<=a0+.02)continue;
+    const w=hw/n*(.7+1.5*hash(b*3.3+seed)),up_=[],lo=[];
+    for(let j=0;j<=16;j++){const q=j/16,u=a0+(end-a0)*q,x=cx+(u-.5)*L,y=cy+o+up*(.5-u)*1.2-Math.sin(u*PI)*up*.55,tw=w*Math.min(1,q*7+.15)*Math.min(1,(1-q)*2.4);up_.push([x,y-tw]);lo.push([x,y+tw])}
+    c.globalAlpha=.05+.085*hash(b*1.9+seed);c.beginPath();up_.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));for(let j=16;j>=0;j--)c.lineTo(lo[j][0],lo[j][1]);c.closePath();c.fill()}
+  c.restore();
+}
+// cut in two: both halves keep their place in the box; the upper one slips down the cut
+function drawCut(c,e,r,t,k){
+  const m=Math.min(r.width,r.height)*.07,q={left:r.left+m,top:r.top+m,width:r.width-2*m,height:r.height-2*m},A=-.44,dx=Math.cos(A),dy=Math.sin(A),cx=q.left+q.width/2,cy=q.top+q.height*.5,far=(r.width+r.height)*2;
+  for(const s of[1,-1]){c.save();
+    if(s<0){c.translate(-dx*m*1.15*k,-dy*m*1.15*k);c.translate(cx,cy);c.rotate(-.05*k);c.translate(-cx,-cy)}
+    c.translate(-dy*s*m*.16*k,dx*s*m*.16*k);
+    c.beginPath();c.moveTo(cx-dx*far,cy-dy*far);c.lineTo(cx+dx*far,cy+dy*far);c.lineTo(cx+dx*far-dy*s*far,cy+dy*far+dx*s*far);c.lineTo(cx-dx*far-dy*s*far,cy-dy*far+dx*s*far);c.closePath();c.clip();
+    drawFit(c,e,q,t);c.restore()}
+}
+let after=null; // the figure on the result screen: {e, won, t}
+const boxOf=id=>{const b=document.getElementById(id).getBoundingClientRect();return{left:b.left,top:b.top,width:b.width,height:b.height}};
+function drawAfter(c,t,rdt){
+  if(!after)return;const r=boxOf('rv');if(r.width<50||r.height<50)return;after.t+=rdt;
+  const T=reduce?9:after.t;
+  if(after.won&&T>1.2){ // settled: drawn once, then reused, so the win screen costs nothing on slow phones
+    const key=[r.left|0,r.top|0,r.width|0,r.height|0,DPR,P.ink,P.paper].join();
+    if(after.key!==key){const cn=document.createElement('canvas');cn.width=Math.max(1,Math.round(r.width*DPR));cn.height=Math.max(1,Math.round(r.height*DPR));const g=cn.getContext('2d');g.setTransform(DPR,0,0,DPR,-r.left*DPR,-r.top*DPR);
+      after.e.alpha=1;wash(g,r,1,duel*3+2);drawCut(g,after.e,r,0,1);after.key=key;after.cn=cn}
+    c.drawImage(after.cn,r.left,r.top,r.width,r.height);return}
+  wash(c,r,clamp(T/.5,0,1),duel*3+2);after.e.alpha=clamp(T*4,0,1);
+  if(after.won){const k=clamp((T-.35)/.6,0,1);drawCut(c,after.e,r,0,1-Math.pow(1-k,3))}
+  else{after.e.lean=reduce?0:Math.sin(t*.9)*.02;drawFit(c,after.e,r,t)}
+}
+let frieze=null; // the ending: all nine, cut down, in the order they fell (drawn once per size and theme)
+function drawFrieze(c){
+  const r=boxOf('ev');if(r.width<200||r.height<44)return;const key=[r.width|0,r.height|0,DPR,P.ink,P.paper].join();
+  if(!frieze||frieze.key!==key){const cn=document.createElement('canvas');cn.width=Math.max(1,Math.round(r.width*DPR));cn.height=Math.max(1,Math.round(r.height*DPR));const g=cn.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+    const w=r.width/9,h=Math.min(r.height,w*1.5),top=r.height-h;for(let i=0;i<9;i++){const b={left:w*i+w*.05,top,width:w*.9,height:h};drawCut(g,figure(i),b,0,1)}frieze={key,cn}}
+  c.drawImage(frieze.cn,r.left,r.top,r.width,r.height);
 }
 function loop(now){
   requestAnimationFrame(loop);
@@ -2640,12 +2775,13 @@ function loop(now){
     // the hero: the figure fills its reserved box; its name and the picker are DOM text under it
     // the hero: fills its own area exactly (measured bounds), never past it
     const Bx=d.box||[-.25,-.3,.25,.3],bw=(Bx[2]-Bx[0])*U,bh=(Bx[3]-Bx[1])*U,sc=Math.min(r.height/bh,r.width/bw);
-    if(sc>=.05){const cx=r.left+r.width/2-(Bx[0]+Bx[2])/2*U*sc,cy=r.top+r.height/2-(Bx[1]+Bx[3])/2*U*sc;ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);drawEnemy(ctx,pv,t);ctx.restore();
+    pv.w=Math.min(1,(pv.w||0)+rdt*(reduce?99:2));wash(ctx,r,1-Math.pow(1-pv.w,2),duel*3+2);if(sc>=.05){const cx=r.left+r.width/2-(Bx[0]+Bx[2])/2*U*sc,cy=r.top+r.height/2-(Bx[1]+Bx[3])/2*U*sc;ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);drawEnemy(ctx,pv,t);ctx.restore();
       pvDrawn={x:cx+Bx[0]*U*sc,y:cy+Bx[1]*U*sc,w:bw*sc,h:bh*sc}}
   }
   if(enemy&&state==='card'&&screen==='card'){ // on the card it stands in its reserved box, sized to fit
     const el=document.getElementById('cv'),r=el.getBoundingClientRect(),d=enemy.def,Bx=d.box||[-.25,-.3,.25,.3],bw=(Bx[2]-Bx[0])*U,bh=(Bx[3]-Bx[1])*U;
-    enemy.sc=Math.max(.2,Math.min(r.height/bh,r.width/bw));enemy.x=enemy.tx=r.left+r.width/2-(Bx[0]+Bx[2])/2*U*enemy.sc;enemy.y=enemy.ty=r.top+r.height/2-(Bx[1]+Bx[3])/2*U*enemy.sc}
+    enemy.sc=Math.max(.2,Math.min(r.height/bh,r.width/bw));enemy.x=enemy.tx=r.left+r.width/2-(Bx[0]+Bx[2])/2*U*enemy.sc;enemy.y=enemy.ty=r.top+r.height/2-(Bx[1]+Bx[3])/2*U*enemy.sc;
+    enemy.w=Math.min(1,(enemy.w||0)+rdt*(reduce?99:2));wash(ctx,{left:r.left,top:r.top,width:r.width,height:r.height},1-Math.pow(1-enemy.w,2),duel*3+2)}
   if(enemy&&state!=='title'&&state!=='end'){
     if(player.guardT>0&&player.ring){
       const r=player.ring,g=clamp(player.guardT/1.25,0,1),pts=[];
@@ -2656,6 +2792,8 @@ function loop(now){
     if(screen==='result'){resFade=Math.max(0,resFade-rdt*3)}else resFade=1;
     if(resFade>0){const a0=enemy.alpha;enemy.alpha=a0*resFade;drawEnemy(ctx,enemy,t);enemy.alpha=a0;if(screen!=='result'){drawAttacks(ctx,enemy,t);if(enemy.smoke&&state!=='card'){drawSmoke(ctx,enemy,t);drawBlooms(ctx,enemy,t)}drawTeaching(ctx,t)}}
   }
+  if(screen==='result'&&resFade<=0)drawAfter(ctx,t,rdt);
+  if(screen==='end')drawFrieze(ctx);
   // the live stroke, and the pool that gathers while you hold
   if(ptr.down){
     if(ptr.moved&&ptr.pts.length>1)brush(ctx,ptr.pts,null,P.ink,.95,4,ptr.dx);
@@ -2686,7 +2824,9 @@ cv.addEventListener('lostpointercapture',ev=>{if(ptr.down&&ev.pointerId===ptr.id
 window.addEventListener('blur',()=>{if(ptr.down)finishStroke();pauseFight()}); // the embed lost focus (a click beside it): Space would scroll the page, so stop
 window.addEventListener('keyup',e=>{if(e.key===' '||e.code==='Space')e.preventDefault()});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-for(const ev of['touchend','click'])window.addEventListener(ev,()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},{passive:true});
+// sound starts on the first click, tap or key anywhere, whatever it lands on. It used to start only from the page itself and a few
+// buttons, so opening Settings or picking an opponent first left the game silent (24 Dec 2026)
+for(const ev of['mousedown','pointerup','touchend','click','keydown'])window.addEventListener(ev,e=>{if(ev==='pointerup'&&e.pointerType==='mouse')return;if(!AC||AC.state!=='running')audio()},{passive:true,capture:true});
 window.addEventListener('resize',resize);
 // If the graphics driver drops the canvas (the "black screen" case), pause the fight, drop to low
 // quality and rebuild the page when the browser hands the canvas back.
