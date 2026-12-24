@@ -85,11 +85,13 @@ The official versions send anonymous play counts to [GoatCounter](https://www.go
 * `fonts/`: IM Fell English SC, Shippori Mincho B1, Zhi Mang Xing, Newsreader and Anton, all under the SIL Open Font License 1.1.
 * `CREDITS.txt`: where the recordings and fonts come from.
 
-The recorded music loads over http. Opened straight from disk, the browser may block it, so serve the folder (for example `python -m http.server`) to play it locally.
+To play without internet, download `Ink-Duel-v3.1-offline.html` and open it. The normal `index.html` needs a local server (for example `python -m http.server`), because the browser may block the music when it is opened straight from disk. Opened straight from disk, the browser may block it, so serve the folder (for example `python -m http.server`) to play it locally.
 
 ## What's new in v3
 
-Current version: **v3** (December 2026).
+Current version: **v3.1** (December 2026).  
+
+**New in v3.1:** the layout is reworked for phones, tablets and computers, the opponent shows on the win, loss and ending screens, and the "Its life" label no longer covers the phase pips.
 
 * **Three acts, nine opponents.** Four are new: Oak Gall, The Rubricator, The Inkstone and Pine Soot. The Winter Magistrate is now VI and The Unsigned is IX.
 * **New moves in every phase.** The Winter Magistrate shows two lines and only one is true. The Unsigned borrows moves from the others.
@@ -109,8 +111,7 @@ Current version: **v3** (December 2026).
 Designed and directed by Mohib Ur Rehman. The code was written by Claude (Anthropic). Version 1 took one evening in November 2026; version 2 took several weekend sessions at the end of that month; v2.1 came in December from player feedback; v3 followed in mid-December. I played each build, said what was wrong, and chose what stayed.
 
 ## Known limits
-
-* v3 was polished on computer screens. Phones and tablets get their pass later.
+ 
 * Firefox is not fully tested yet.
 
 ## Official versions
