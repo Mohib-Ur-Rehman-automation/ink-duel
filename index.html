@@ -1486,7 +1486,7 @@ const dayGap=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5
 // After each step: the fight holds still and waits for Next, so nothing moves on before it's read
 const TUT_DONE={2:"That's a cut. Next: its red lines.",3:'Cut it while it reeled. Next: lines too fast to cut.',4:'Guarded. Next: the real fight.'};
 function tutNext(n){
-  if(!tut||tut.waitNext)return;const e=enemy;tut.waitNext=n;e.attacks.length=0;e.state='idle';e.next=1e9;
+  if(!tut||tut.waitNext)return;const e=enemy;tut.waitNext=n;tut.nextAt=performance.now();e.attacks.length=0;e.state='idle';e.next=1e9;
   coach(TUT_DONE[n],0,'tn');document.body.classList.add('tutnext');try{$('#bTutNext').focus({preventScroll:true})}catch(_){}}
 function tutGo(){if(!tut||!tut.waitNext)return;const n=tut.waitNext;tut.waitNext=0;document.body.classList.remove('tutnext');tutBeat(n)}
 function skipTutorial(){if(tut)tut.waitNext=0;document.body.classList.remove('tutnext');if(tut&&tut.beat<4){track('tutorial-skip',true);tutBeat(4)}}
@@ -1548,6 +1548,7 @@ function togglePause(){
 /* ---------- teaching ---------- */
 // coach(): one short line next to the action. ttl 0 = stays until the player does it (clearCoach).
 function coach(text,ttl,key){if(text&&(screen==='result'||screen==='end'))text=''; // a late tip never lands on the result or ending (15 Dec 2026)
+  if(tut&&text&&/^t[123n]$/.test(key||''))tut.say=[text,key]; // the step's instruction, put back after a passing tip
   coachTxt=text||'';coachT=ttl||0;coachKey=key||'';const c=$('#coach');if(!c)return;c.textContent=coachTxt;c.classList.toggle('on',!!coachTxt)}
 function clearCoach(key){if(!key||coachKey===key)coach('')}
 // once(): a tip shown the first time something happens, ever (saved). Never repeats on retries.
@@ -1986,7 +1987,7 @@ const GUARD_T=1.25,GUARD_COST=18,CHARGE_AT=300,SLASH_PXS=380,PARRY_WIN=80;
 // Guard: click or tap anywhere, Space on a keyboard, or a second finger on touch. x,y = where it was tapped.
 // by = 'press' (a still click or tap), 'key' or 'finger'. Returns whether a guard went up.
 function guard(x,y,by,quiet){
-  if(state!=='fight'||charging())return false; // no guarding while you pool ink for a Break
+  if(state!=='fight'||charging()||(tut&&tut.waitNext))return false; // no guarding while you pool ink for a Break
   if(player.guardT>GUARD_T-.25)return 2; // a guard went up a moment ago (another finger, the key): no second charge
   // back to back (a new guard within 2 s of the last), a guard costs more: 18, 26, 34, 42. Guard-only play runs dry;
   // a perfect guard still gives its whole cost back
@@ -2091,6 +2092,7 @@ function finishStroke(){
   ptr.down=false;scratchEnd();
   const pts=ptr.pts,charge=ptr.charge,fighting=state==='fight',held=performance.now()-ptr.downT;
   if(!ptr.moved){ // a still press and release is a guard, timed from the press; a long still hold that never cuts does nothing
+    if(fighting&&tut&&tut.waitNext)return;
     if(fighting&&tut&&tut.beat===1){coach('Not a tap: draw one fast line through it.',0,'t1');return}
     if(fighting&&!ptr.guarded&&held<CHARGE_AT)pressGuard();
     return;
@@ -2108,6 +2110,8 @@ function finishStroke(){
     if(state==='card'&&!short)startFight();
     return;
   }
+  // Next is showing: another cut goes on to the next step, free of ink. The first 0.9 s don't count, so the line gets read
+  if(tut&&tut.waitNext){brush(sctx,pts,null,P.ink,.5,4,a.x);if(type==='slash'&&!short&&performance.now()-tut.nextAt>900)tutGo();return}
   const e=enemy,cut=ptr.parried>0||ptr.baited; // red lines already cut on contact
   if(ptr.dry){brush(sctx,pts,null,P.ink,.18,3,a.x);return} // ran out of ink on contact: DRY already shown
   // a tap that slid a little (and touched nothing) is still a tap: it guards instead of doing nothing
@@ -2735,7 +2739,7 @@ function loop(now){
     }else if(enemy&&(state==='won'||state==='lost'))updateEnemy(enemy,dt);
     if(enemy){enemy.lag=Math.max(enemy.hp,enemy.lag-enemy.def.hp*.35*rdt);player.lag=Math.max(player.hp,player.lag-35*rdt)}
     if(hintTimer>0){hintTimer-=rdt;if(hintTimer<=0)hint('')}
-    if(coachT>0){coachT-=rdt;if(coachT<=0)coach('')}
+    if(coachT>0){coachT-=rdt;if(coachT<=0){if(tut&&tut.beat<4&&tut.say)coach(tut.say[0],0,tut.say[1]);else coach('')}}
     for(let i=labels.length-1;i>=0;i--){labels[i].t+=rdt;if(labels[i].t>labels[i].life)labels.splice(i,1)}
     // droplets fly, drag, and dry into the page
     // Trails are batched into a few paths (2 colours x 3 widths) instead of one draw call per drop.
